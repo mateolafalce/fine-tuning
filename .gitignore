@@ -1,0 +1,7 @@
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+/runs/
+/data/dolly_15k.jsonl
+/data/code_alpaca_20k.json
