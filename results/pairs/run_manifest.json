@@ -1,0 +1,212 @@
+{
+  "config": {
+    "model": "Qwen/Qwen3-1.7B",
+    "revision": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+    "seed": 0,
+    "sampling": {
+      "temperature": 0.6,
+      "top_p": 0.95,
+      "top_k": 20,
+      "max_tokens": 8192
+    },
+    "chunk": 1000,
+    "prompt_sha256": {
+      "caveman": "22b27bf5a76d2757b7d1861885ca17c0daa7d70e709eb76e69e937a971affbaf",
+      "original": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "final_answer_instruction": "\n\nPut the final numeric answer within \\boxed{}.",
+    "train_questions_sha256": "8b5d68961ab357c24502e4ea48e22e0bc03b06058803a8a27a5aac37d04ed248"
+  },
+  "conditions": {
+    "caveman-00000": {
+      "git": {
+        "sha": "f35b49ad134a3d2b323417573431b96648355b23",
+        "dirty": null
+      },
+      "started_at": "2026-12-26T00:20:20+00:00",
+      "seconds": 270.6,
+      "output_tokens": 717352,
+      "replies_sha256": "ace031d70577af7a007dacfcd3dd9e64a90ed6ced1d282b9dac7b6f05384a468",
+      "environment": {
+        "python": "3.12.3",
+        "gpus": [
+          "NVIDIA RTX A5000, 24564 MiB, 595.112.07"
+        ],
+        "vllm": "0.36.0",
+        "torch": "2.14.0",
+        "transformers": "5.27.1"
+      }
+    },
+    "original-00000": {
+      "git": {
+        "sha": "f35b49ad134a3d2b323417573431b96648355b23",
+        "dirty": null
+      },
+      "started_at": "2026-12-26T00:24:51+00:00",
+      "seconds": 734.4,
+      "output_tokens": 1696913,
+      "replies_sha256": "c86113e9867326c6979d0c4637bcc116a3fa0598bc74a713fb6416a14ea1eb62",
+      "environment": {
+        "python": "3.12.3",
+        "gpus": [
+          "NVIDIA RTX A5000, 24564 MiB, 595.112.07"
+        ],
+        "vllm": "0.36.0",
+        "torch": "2.14.0",
+        "transformers": "5.27.1"
+      }
+    },
+    "caveman-01000": {
+      "git": {
+        "sha": "1059d377523e063fb4dcb3bb2dfbdecbfef19dc0",
+        "dirty": null
+      },
+      "started_at": "2026-12-26T00:59:35+00:00",
+      "seconds": 240.6,
+      "output_tokens": 647034,
+      "replies_sha256": "1b764e5a05d23cf3cebe32094a6f522a7b1b01d0496f3ebbb5a9017013f03cc3",
+      "environment": {
+        "python": "3.12.3",
+        "gpus": [
+          "NVIDIA A40, 46068 MiB, 595.112.07"
+        ],
+        "vllm": "0.36.0",
+        "torch": "2.14.0",
+        "transformers": "5.27.1"
+      }
+    },
+    "original-01000": {
+      "git": {
+        "sha": "1059d377523e063fb4dcb3bb2dfbdecbfef19dc0",
+        "dirty": null
+      },
+      "started_at": "2026-12-26T01:03:36+00:00",
+      "seconds": 706.5,
+      "output_tokens": 1659790,
+      "replies_sha256": "2a738d7be4210dc162c8ac3af2bdfe0ad7cce26a0939ed53eca605ad68e3e448",
+      "environment": {
+        "python": "3.12.3",
+        "gpus": [
+          "NVIDIA A40, 46068 MiB, 595.112.07"
+        ],
+        "vllm": "0.36.0",
+        "torch": "2.14.0",
+        "transformers": "5.27.1"
+      }
+    },
+    "caveman-02000": {
+      "git": {
+        "sha": "1059d377523e063fb4dcb3bb2dfbdecbfef19dc0",
+        "dirty": null
+      },
+      "started_at": "2026-12-26T01:15:25+00:00",
+      "seconds": 251.2,
+      "output_tokens": 669294,
+      "replies_sha256": "a0ec91222fe6480dea6f68e5608f81bc7cdc07c75c8eb4421a538d199d4ba11c",
+      "environment": {
+        "python": "3.12.3",
+        "gpus": [
+          "NVIDIA A40, 46068 MiB, 595.112.07"
+        ],
+        "vllm": "0.36.0",
+        "torch": "2.14.0",
+        "transformers": "5.27.1"
+      }
+    },
+    "original-02000": {
+      "git": {
+        "sha": "1059d377523e063fb4dcb3bb2dfbdecbfef19dc0",
+        "dirty": null
+      },
+      "started_at": "2026-12-26T01:19:37+00:00",
+      "seconds": 689.4,
+      "output_tokens": 1648645,
+      "replies_sha256": "3c99573f2fed0529c463520120bde4ff8579d38be8a60e141c2cae0dc3e9072a",
+      "environment": {
+        "python": "3.12.3",
+        "gpus": [
+          "NVIDIA A40, 46068 MiB, 595.112.07"
+        ],
+        "vllm": "0.36.0",
+        "torch": "2.14.0",
+        "transformers": "5.27.1"
+      }
+    },
+    "caveman-03000": {
+      "git": {
+        "sha": "1059d377523e063fb4dcb3bb2dfbdecbfef19dc0",
+        "dirty": null
+      },
+      "started_at": "2026-12-26T01:31:08+00:00",
+      "seconds": 266.6,
+      "output_tokens": 696612,
+      "replies_sha256": "1ef90e182330c046f5c12e9a8a57cc398bbbf509556432cd2a8cd71da46dd969",
+      "environment": {
+        "python": "3.12.3",
+        "gpus": [
+          "NVIDIA A40, 46068 MiB, 595.112.07"
+        ],
+        "vllm": "0.36.0",
+        "torch": "2.14.0",
+        "transformers": "5.27.1"
+      }
+    },
+    "original-03000": {
+      "git": {
+        "sha": "1059d377523e063fb4dcb3bb2dfbdecbfef19dc0",
+        "dirty": null
+      },
+      "started_at": "2026-12-26T01:35:36+00:00",
+      "seconds": 738.8,
+      "output_tokens": 1711827,
+      "replies_sha256": "8ced6046c9bfc985c31721b5661a3f52d611ffba790857c856a59528130a7abb",
+      "environment": {
+        "python": "3.12.3",
+        "gpus": [
+          "NVIDIA A40, 46068 MiB, 595.112.07"
+        ],
+        "vllm": "0.36.0",
+        "torch": "2.14.0",
+        "transformers": "5.27.1"
+      }
+    },
+    "caveman-04000": {
+      "git": {
+        "sha": "1059d377523e063fb4dcb3bb2dfbdecbfef19dc0",
+        "dirty": null
+      },
+      "started_at": "2026-12-26T01:47:57+00:00",
+      "seconds": 242.0,
+      "output_tokens": 654655,
+      "replies_sha256": "b042fefd9cae13b4202175b1e8f6314d39ac53a67e2c363318087a0f4903861f",
+      "environment": {
+        "python": "3.12.3",
+        "gpus": [
+          "NVIDIA A40, 46068 MiB, 595.112.07"
+        ],
+        "vllm": "0.36.0",
+        "torch": "2.14.0",
+        "transformers": "5.27.1"
+      }
+    },
+    "original-04000": {
+      "git": {
+        "sha": "1059d377523e063fb4dcb3bb2dfbdecbfef19dc0",
+        "dirty": null
+      },
+      "started_at": "2026-12-26T01:52:00+00:00",
+      "seconds": 715.9,
+      "output_tokens": 1674995,
+      "replies_sha256": "4f0b9cb2238d32e49c897fa76e51246578883e1d2ba267ea639be574d5a00278",
+      "environment": {
+        "python": "3.12.3",
+        "gpus": [
+          "NVIDIA A40, 46068 MiB, 595.112.07"
+        ],
+        "vllm": "0.36.0",
+        "torch": "2.14.0",
+        "transformers": "5.27.1"
+      }
+    }
+  }
+}

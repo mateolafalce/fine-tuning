@@ -1,0 +1,30 @@
+{
+  "questions": 5000,
+  "sft_rows": 2722,
+  "dpo_rows": {
+    "style": 2722,
+    "correctness": 38
+  },
+  "kept_by_source": {
+    "gsm8k": 810,
+    "code": 1331,
+    "dolly": 581
+  },
+  "dropped": {
+    "mentions the rules": 1246,
+    "answer is not in caveman style": 530,
+    "caveman reply is not shorter": 294,
+    "original reply is unfinished": 85,
+    "caveman answer is wrong": 74,
+    "copies an example from the rules": 25,
+    "caveman reply is unfinished": 24
+  },
+  "mean_output_tokens": {
+    "caveman": 521,
+    "original": 1601
+  },
+  "sha256": {
+    "sft-5000.jsonl": "e93dbf2a4928bb67abee48fc02e8f3cbf03ed9fd0a582ab79c71a6903c37938a",
+    "dpo-5000.jsonl": "f3184e8c73d0451309f98b12f3dd53f9e0d298a4402d6214b02c3b3fe3a2cbf3"
+  }
+}

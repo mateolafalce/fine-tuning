@@ -4,7 +4,7 @@ How much of what a language model writes can be removed before it starts to get 
 
 The test style is [caveman](https://github.com/JuliusBrussee/caveman): no articles, no filler, no pleasantries, technical terms intact. It has clear rules, so it is easy to check whether the model learned it.
 
-**Status:** the baseline is measured. Nothing has been trained yet.
+**Status:** the baseline is measured and the training pairs are generated. Nothing has been trained yet.
 
 ## Baseline
 
@@ -67,6 +67,22 @@ A pair is dropped when either reply is unfinished, the caveman reply is not shor
 ```
 
 `generate` needs the GPU. It saves every 1,000 questions, and a larger `--size` continues from what is already there.
+
+### Generated pairs
+
+The first 5,000 questions left 2,722 pairs, plus 38 that prefer the original because the caveman answer was wrong. In the kept pairs, the caveman reply averages 521 tokens and the original 1,601.
+
+| Source | Questions | Pairs kept |
+|---|---|---|
+| CodeAlpaca | 2,429 | 1,331 |
+| Dolly | 1,635 | 581 |
+| GSM8K train | 936 | 810 |
+
+- The largest loss is 1,246 replies that mention the rules in the reasoning. Training on them would teach the model to cite instructions that nobody gave it.
+- On the 936 GSM8K questions, the caveman replies are right 90.6% of the time and the original ones 91.7%.
+- Nobody checks whether Dolly and CodeAlpaca answers are true. Some are wrong, so these pairs teach length and style, not facts.
+
+The counts and the manifest are in [results/pairs](results/pairs). The pairs themselves are not in the repository.
 
 ## Run it
 
