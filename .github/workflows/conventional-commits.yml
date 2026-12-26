@@ -30,7 +30,7 @@ jobs:
             python3 scripts/check_conventional_commits.py \
               --rev-range "$BASE_SHA..$HEAD_SHA" \
               --title "$PR_TITLE"
-          elif [ "$BEFORE_SHA" = "0000000000000000000000000000000000000000" ]; then
+          elif ! git cat-file -e "$BEFORE_SHA^{commit}" 2>/dev/null; then
             python3 scripts/check_conventional_commits.py --rev-range HEAD
           else
             python3 scripts/check_conventional_commits.py --rev-range "$BEFORE_SHA..$AFTER_SHA"
