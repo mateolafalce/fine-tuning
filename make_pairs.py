@@ -16,6 +16,13 @@ MAX_QUESTION_CHARS = 6000
 MAX_ARTICLES_PER_100_WORDS = 3
 STYLES = ("caveman", "original")
 EMPTY_INPUTS = {"", "<no input>", "noinput", "no input", "n/a", "none"}
+FENCE_LINE = re.compile(r"^[ \t]*```[\w+-]*[ \t]*\n?", re.MULTILINE)
+RULE_LEAK = re.compile(
+    r"caveman|pleasantries|\bfiller\b|\bfluff\b|\bhedging\b|\b(core|grammar) rules?\b|\b(in|from|per|follow\w*) the rules\b"
+    r"|\b(drop|cut|avoid|skip|remov|omit|no|without)\w* (the |any |all )?articles\b"
+    r"|\bexamples?\b[^.\n]{0,40}\b(in|from) the (initial |original |system )?(instructions|prompt|rules)\b|\bthe (initial|system) (instructions|prompt)\b",
+    re.IGNORECASE,
+)
 CODE = re.compile(r"```.*?(?:```|\Z)|`[^`\n]*`", re.DOTALL)
 
 
@@ -147,6 +154,22 @@ def is_correct(row, reply):
     return predicted is not None and abs(predicted - row["gold"]) < 1e-6
 
 
+def without_borrowed_fences(row, caveman, original):
+    if row["source"] == "code" or "```" in original["answer"]:
+        return caveman
+    cot, separator, answer = caveman["completion"].rpartition("</think>")
+    return {
+        **caveman,
+        "completion": cot + separator + FENCE_LINE.sub("", answer).rstrip(),
+        "answer": FENCE_LINE.sub("", caveman["answer"]).strip(),
+    }
+
+
+def mentions_rules(row, caveman):
+    in_question = {match.group().lower() for match in RULE_LEAK.finditer(row["question"])}
+    return any(match.group().lower() not in in_question for match in RULE_LEAK.finditer(caveman["completion"]))
+
+
 def reject_reason(row, caveman, original):
     if caveman["truncated"] or not caveman["answer"]:
         return "caveman reply is unfinished"
@@ -156,6 +179,8 @@ def reject_reason(row, caveman, original):
         return "caveman answer is wrong"
     if output_tokens(caveman) >= output_tokens(original):
         return "caveman reply is not shorter"
+    if mentions_rules(row, caveman):
+        return "mentions the rules"
     if caveman["answer"].startswith("Bug") and not re.search(r"\b(bug|error|fix|wrong|debug)", row["question"], re.IGNORECASE):
         return "copies an example from the rules"
     prose = CODE.sub(" ", caveman["answer"]) if row["source"] == "code" else caveman["answer"]
@@ -175,6 +200,7 @@ def build(out_dir, train, size, tokenizer):
     for row, caveman, original in zip(rows, replies["caveman"], replies["original"], strict=True):
         if not row["id"] == caveman["id"] == original["id"]:
             raise SystemExit(f"replies are out of order at {row['id']}")
+        caveman = without_borrowed_fences(row, caveman, original)
         reason = reject_reason(row, caveman, original)
         prompt = render(tokenizer, "original", row)
         if reason:

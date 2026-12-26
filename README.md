@@ -52,10 +52,11 @@ This is one model, one sample per question, and only math. The full table and th
 
 200 more questions, 100 from Dolly and 100 from CodeAlpaca, are held out for evaluation. Duplicates and anything that matches a GSM8K test question are removed. The order is fixed, so the first 1,000 questions are part of the first 5,000.
 
-A pair is dropped when either reply is unfinished, the caveman reply is not shorter, its GSM8K answer is wrong, it opens with "Bug" like an example in the rules, or its answer has more than 3 articles per 100 words.
+A pair is dropped when either reply is unfinished, the caveman reply is not shorter, its GSM8K answer is wrong, it mentions the rules, it opens with "Bug" like an example in the rules, or its answer has more than 3 articles per 100 words.
 
 - `sft-<size>.jsonl` has the prompt and the caveman reply.
 - `dpo-<size>.jsonl` prefers the caveman reply over the original one. When the caveman answer to a GSM8K question is wrong and the original is right, it prefers the original, so that shorter does not always win.
+- The rules make the model put plain text in code blocks. The block is removed when the original answer has none, except in CodeAlpaca questions.
 - Completions have no end token. The trainer has to add it.
 
 ```bash

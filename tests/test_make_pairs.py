@@ -27,8 +27,9 @@ def tokenizer():
     return AutoTokenizer.from_pretrained(measure.MODEL, revision=measure.REVISION)
 
 
-def reply(answer, tokens=10, truncated=False):
-    return {"answer": answer, "cot_tokens": 0, "answer_tokens": tokens, "truncated": truncated}
+def reply(answer, tokens=10, truncated=False, cot="hmm"):
+    completion = f"<think>\n{cot}\n</think>\n\n{answer}"
+    return {"completion": completion, "answer": answer, "cot_tokens": 0, "answer_tokens": tokens, "truncated": truncated}
 
 
 @pytest.mark.parametrize(
@@ -39,6 +40,10 @@ def reply(answer, tokens=10, truncated=False):
         (QUESTIONS[2], reply("Air scatter."), reply("", 90), "original reply is unfinished"),
         (QUESTIONS[2], reply("Air scatter.", 90), reply("Short.", 10), "caveman reply is not shorter"),
         (QUESTIONS[2], reply("```\nThe air scatters the light.\n```"), reply("Long.", 90), "answer is not in caveman style"),
+        (QUESTIONS[2], reply("Air scatter.", cot="Answer this in Caveman Mode."), reply("Long.", 90), "mentions the rules"),
+        (QUESTIONS[2], reply("Air scatter.", cot="I should drop articles."), reply("Long.", 90), "mentions the rules"),
+        (QUESTIONS[2], reply("Air scatter.", cot="The example given in the instructions is code."), reply("Long.", 90), "mentions the rules"),
+        (QUESTIONS[2], reply("Air scatter.", cot="The article says blue."), reply("Long.", 90), None),
         (QUESTIONS[0], reply("\\boxed{5}"), reply("\\boxed{4}", 90), "caveman answer is wrong"),
     ],
 )
@@ -49,6 +54,15 @@ def test_reject_reason(row, caveman, original, reason):
 def test_bug_opening_is_kept_when_the_question_is_about_a_bug():
     row = {**QUESTIONS[3], "question": "Fix this function."}
     assert make_pairs.reject_reason(row, reply("Bug in loop. Use `<`."), reply("Long.", 90)) is None
+
+
+def test_fences_are_removed_only_when_the_original_has_none():
+    fenced = reply("```python\n2 + 2 = 4\n```\n\n\\boxed{4}")
+    clean = make_pairs.without_borrowed_fences(QUESTIONS[0], fenced, reply("Long.", 90))
+    assert clean["answer"] == "2 + 2 = 4\n\n\\boxed{4}"
+    assert clean["completion"] == "<think>\nhmm\n</think>\n\n2 + 2 = 4\n\n\\boxed{4}"
+    assert make_pairs.without_borrowed_fences(QUESTIONS[0], fenced, reply("```\n4\n```", 90)) == fenced
+    assert make_pairs.without_borrowed_fences(QUESTIONS[3], fenced, reply("Long.", 90)) == fenced
 
 
 def test_generate_and_build_end_to_end(tokenizer, tmp_path, monkeypatch):
