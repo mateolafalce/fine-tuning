@@ -137,3 +137,5 @@ The code is MIT. The data keeps its own license:
 | `data/code_alpaca_20k.json`, not in the repository | [CodeAlpaca 20k](https://huggingface.co/datasets/sahil2801/CodeAlpaca-20k) | CC BY 4.0 |
 
 `python scripts/fetch_training_data.py` downloads the four datasets at a fixed revision and checks their hashes. No dataset is committed.
+
+The history was rewritten on 2026-12-26 to remove a dataset. Manifests from before that name the old commits, and [results/rewritten_commits.json](results/rewritten_commits.json) maps them to the current ones.
