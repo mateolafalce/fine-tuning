@@ -1,4 +1,4 @@
-# caveman-posttraining
+# fine-tuning
 
 How much of what a language model writes can be removed before it starts to get answers wrong, and which training method removes it best?
 
