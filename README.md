@@ -91,6 +91,7 @@ On a machine with an NVIDIA GPU with 24 GB:
 ```bash
 python -m venv .venv
 .venv/bin/pip install -r requirements-pod.txt
+.venv/bin/python scripts/fetch_training_data.py
 .venv/bin/python measure.py run --limit 20
 .venv/bin/python measure.py run
 ```
@@ -117,6 +118,7 @@ An interrupted run continues with the missing conditions. A run with a different
 ```bash
 python -m venv .venv
 .venv/bin/pip install -r requirements-dev.txt
+.venv/bin/python scripts/fetch_training_data.py
 .venv/bin/python -m pytest -q
 .venv/bin/python scripts/check_no_comments.py
 .venv/bin/python scripts/check_conventional_commits.py
@@ -128,10 +130,10 @@ The code is MIT. The data keeps its own license:
 
 | File | Source | License |
 |---|---|---|
-| `data/gsm8k_test.jsonl` | [GSM8K](https://github.com/openai/grade-school-math) | [MIT](data/licenses/gsm8k.txt) |
+| `data/gsm8k_test.jsonl`, not in the repository | [GSM8K](https://github.com/openai/grade-school-math) | [MIT](data/licenses/gsm8k.txt) |
 | `data/caveman_rules.md` | [caveman](https://github.com/JuliusBrussee/caveman), `SKILL.md` without its frontmatter | [MIT](data/licenses/caveman.txt) |
 | `data/gsm8k_train.jsonl`, not in the repository | [GSM8K](https://github.com/openai/grade-school-math) | [MIT](data/licenses/gsm8k.txt) |
 | `data/dolly_15k.jsonl`, not in the repository | [Dolly 15k](https://huggingface.co/datasets/databricks/databricks-dolly-15k) | CC BY-SA 3.0 |
 | `data/code_alpaca_20k.json`, not in the repository | [CodeAlpaca 20k](https://huggingface.co/datasets/sahil2801/CodeAlpaca-20k) | CC BY 4.0 |
 
-`python scripts/fetch_training_data.py` downloads the last three at a fixed revision and checks their hashes.
+`python scripts/fetch_training_data.py` downloads the four datasets at a fixed revision and checks their hashes. No dataset is committed.

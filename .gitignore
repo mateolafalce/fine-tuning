@@ -3,6 +3,5 @@ __pycache__/
 .venv/
 .pytest_cache/
 /runs/
-/data/dolly_15k.jsonl
-/data/code_alpaca_20k.json
-/data/gsm8k_train.jsonl
+/data/*.json
+/data/*.jsonl

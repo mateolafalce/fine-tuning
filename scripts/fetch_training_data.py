@@ -7,6 +7,10 @@ from pathlib import Path
 DATA = Path(__file__).resolve().parent.parent / "data"
 HUB = "https://huggingface.co/datasets"
 SOURCES = {
+    "gsm8k_test.jsonl": (
+        "https://raw.githubusercontent.com/openai/grade-school-math/3101c7d5072418e28b9008a6636bde82a006892c/grade_school_math/data/test.jsonl",
+        "3730d312f6e3440559ace48831e51066acaca737f6eabec99bccb9e4b3c39d14",
+    ),
     "gsm8k_train.jsonl": (
         "https://raw.githubusercontent.com/openai/grade-school-math/3101c7d5072418e28b9008a6636bde82a006892c/grade_school_math/data/train.jsonl",
         "17f347dc51477c50d4efb83959dbb7c56297aba886e5544ee2aaed3024813465",

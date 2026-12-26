@@ -35,6 +35,8 @@ NUMBER = re.compile(r"-?(?:\d[\d,]*)?\.?\d+")
 
 
 def load_questions(limit=None):
+    if not QUESTIONS_FILE.exists():
+        raise SystemExit(f"{QUESTIONS_FILE} is missing: run scripts/fetch_training_data.py")
     lines = QUESTIONS_FILE.read_text().splitlines()
     rows = [json.loads(line) for line in lines]
     ids = list(range(len(rows)))
