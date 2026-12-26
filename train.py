@@ -48,10 +48,14 @@ def completion_tokens(examples):
     return sum(label != IGNORE for example in examples for label in example["labels"])
 
 
-def micro_batches(examples, max_tokens):
+def token_count(example):
+    return len(example["input_ids"])
+
+
+def micro_batches(examples, max_tokens, size=token_count):
     groups = []
-    for example in sorted(examples, key=lambda e: len(e["input_ids"])):
-        if groups and (len(groups[-1]) + 1) * len(example["input_ids"]) <= max_tokens:
+    for example in sorted(examples, key=size):
+        if groups and (len(groups[-1]) + 1) * size(example) <= max_tokens:
             groups[-1].append(example)
         else:
             groups.append([example])
@@ -173,9 +177,19 @@ def file_sha256(path):
         return hashlib.file_digest(handle, "sha256").hexdigest()
 
 
+def finish(out_dir, record):
+    weights = {str(path.relative_to(out_dir)): file_sha256(path) for path in sorted(out_dir.rglob("*.safetensors"))}
+    manifest = {**record, "environment": measure.environment(), "weights_sha256": weights}
+    measure.write_atomic(out_dir / "run_manifest.json", json.dumps(manifest, indent=2) + "\n")
+    return manifest
+
+
+def peak_memory_gb(device):
+    return round(torch.cuda.max_memory_allocated() / 1e9, 1) if device == "cuda" else None
+
+
 def run(out_dir, method, rows, learning_rate, epochs, git, tokenizer, model, device):
-    manifest_path = out_dir / "run_manifest.json"
-    if manifest_path.exists():
+    if (out_dir / "run_manifest.json").exists():
         raise SystemExit(f"{out_dir} already has a finished run")
     out_dir.mkdir(parents=True, exist_ok=True)
     examples = [encode(tokenizer, row) for row in rows]
@@ -212,21 +226,16 @@ def run(out_dir, method, rows, learning_rate, epochs, git, tokenizer, model, dev
                 print(json.dumps(record), flush=True)
 
         history, best_epoch = fit(model, train, validation, learning_rate, epochs, device, log)
-    peak = torch.cuda.max_memory_allocated() / 1e9 if device == "cuda" else None
+    peak = peak_memory_gb(device)
     save(model, tokenizer, method, out_dir)
-    manifest = {
+    record = {
         "config": config,
         "started_at": started_at,
         "history": history,
         "best_epoch": best_epoch,
-        "peak_memory_gb": peak and round(peak, 1),
-        "environment": measure.environment(),
-        "weights_sha256": {
-            str(path.relative_to(out_dir)): file_sha256(path) for path in sorted(out_dir.rglob("*.safetensors"))
-        },
+        "peak_memory_gb": peak,
     }
-    measure.write_atomic(manifest_path, json.dumps(manifest, indent=2) + "\n")
-    return manifest
+    return finish(out_dir, record)
 
 
 def main():

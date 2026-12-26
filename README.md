@@ -141,6 +141,25 @@ The best run of each method answered the 1,319 GSM8K test questions without any 
 
 This is one training run per setting and only math. 810 of the 2,722 pairs come from GSM8K train, which may favor the trained models on this test. Quality on general and code questions has not been measured. The full table and the manifests are in [results/sft](results/sft). The weights are not in the repository.
 
+## DPO
+
+`dpo.py` continues the LoRA from SFT. Each pair has the caveman reply as the chosen one and the original reply as the rejected one, except 38 pairs where the caveman answer was wrong and the original is chosen.
+
+The loss does not ask for short replies. It asks the model to raise the chosen reply over the rejected one, compared with the model before DPO. `beta` is 0.1 and limits how far it moves.
+
+- It makes one pass over 2,623 pairs. Validation uses the same 137 questions that SFT held out.
+- A lower validation loss means a stronger preference, not better answers. So no run is picked by it: every learning rate is measured on the test questions and reported.
+
+```bash
+.venv/bin/python dpo.py --longest 32
+.venv/bin/python dpo.py --learning-rate 1e-5
+.venv/bin/python dpo.py --learning-rate 5e-5
+.venv/bin/python measure.py run --trained runs/dpo/dpo-lr1e-05
+.venv/bin/python measure.py run --trained runs/dpo/dpo-lr5e-05
+```
+
+It needs `runs/sft/lora-lr0.0002`. There are no DPO results yet.
+
 ## Run it
 
 On a machine with an NVIDIA GPU with 24 GB:
