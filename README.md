@@ -40,6 +40,33 @@ One run on 2026-12-25, one RTX A5000, 1,319 questions. Brackets are 95% interval
 
 This is one model, one sample per question, and only math. The full table and the manifest are in [results/baseline](results/baseline).
 
+## Training pairs
+
+`make_pairs.py` asks the same model each question twice with reasoning on, once with the caveman rules and once without. The training prompt never contains the rules, so the model has to learn the behavior instead of reading it.
+
+| Source | Questions available | Correctness check |
+|---|---|---|
+| Dolly 15k, without creative writing | 13,948 | none |
+| CodeAlpaca 20k | 19,921 | none |
+| GSM8K train | 7,473 | known answer |
+
+200 more questions, 100 from Dolly and 100 from CodeAlpaca, are held out for evaluation. Duplicates and anything that matches a GSM8K test question are removed. The order is fixed, so the first 1,000 questions are part of the first 5,000.
+
+A pair is dropped when either reply is unfinished, the caveman reply is not shorter, its GSM8K answer is wrong, it opens with "Bug" like an example in the rules, or its answer has more than 3 articles per 100 words.
+
+- `sft-<size>.jsonl` has the prompt and the caveman reply.
+- `dpo-<size>.jsonl` prefers the caveman reply over the original one. When the caveman answer to a GSM8K question is wrong and the original is right, it prefers the original, so that shorter does not always win.
+- Completions have no end token. The trainer has to add it.
+
+```bash
+.venv/bin/python scripts/fetch_training_data.py
+.venv/bin/python make_pairs.py split
+.venv/bin/python make_pairs.py generate --size 1000
+.venv/bin/python make_pairs.py build --size 1000
+```
+
+`generate` needs the GPU. It saves every 1,000 questions, and a larger `--size` continues from what is already there.
+
 ## Run it
 
 On a machine with an NVIDIA GPU with 24 GB:
@@ -63,8 +90,8 @@ An interrupted run continues with the missing conditions. A run with a different
 
 ## Plan
 
-1. Measure the baseline.
-2. Generate pairs with the same model, with and without the caveman rules, from Dolly and CodeAlpaca questions.
+1. Measure the baseline. Done.
+2. Generate pairs with the same model, with and without the caveman rules, from Dolly, CodeAlpaca, and GSM8K train questions.
 3. Train with SFT, comparing LoRA with full fine-tuning, and with DPO.
 4. Compare every trained model with the prompts above. If the prompt alone saves as much, training only saves the input tokens of the rules.
 
@@ -86,7 +113,8 @@ The code is MIT. The data keeps its own license:
 |---|---|---|
 | `data/gsm8k_test.jsonl` | [GSM8K](https://github.com/openai/grade-school-math) | [MIT](data/licenses/gsm8k.txt) |
 | `data/caveman_rules.md` | [caveman](https://github.com/JuliusBrussee/caveman), `SKILL.md` without its frontmatter | [MIT](data/licenses/caveman.txt) |
+| `data/gsm8k_train.jsonl`, not in the repository | [GSM8K](https://github.com/openai/grade-school-math) | [MIT](data/licenses/gsm8k.txt) |
 | `data/dolly_15k.jsonl`, not in the repository | [Dolly 15k](https://huggingface.co/datasets/databricks/databricks-dolly-15k) | CC BY-SA 3.0 |
 | `data/code_alpaca_20k.json`, not in the repository | [CodeAlpaca 20k](https://huggingface.co/datasets/sahil2801/CodeAlpaca-20k) | CC BY 4.0 |
 
-`python scripts/fetch_training_data.py` downloads the last two at a fixed revision and checks their hashes.
+`python scripts/fetch_training_data.py` downloads the last three at a fixed revision and checks their hashes.

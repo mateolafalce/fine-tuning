@@ -10,12 +10,13 @@ Experiment on output compression: how short can Qwen3-1.7B write before accuracy
 - Write repository text in English.
 - Use `.venv/bin/python` and `.venv/bin/pip`.
 - Commit messages and pull request titles follow Conventional Commits, with a lowercase imperative subject and no final period. `scripts/check_conventional_commits.py` enforces it.
-- GSM8K test is only for evaluation. Never train on it.
+- GSM8K test and the 200 held-out questions of `make_pairs.py` are only for evaluation. Never train on them.
 - Do not report a number without its run manifest. Commit before a measurement, so the manifest names the code that produced it.
 
 ## Decisions
 
 - Sampling follows the Qwen3 model card. Greedy decoding makes the reasoning mode repeat itself.
+- Training uses reasoning mode. In the baseline, the caveman rules cost 21 points without reasoning and none that we could detect with it.
 - `--limit` takes a fixed random sample, not the first questions.
 - Qwen3.5-2B was rejected: its card recommends a presence penalty, which changes the length being measured.
 
