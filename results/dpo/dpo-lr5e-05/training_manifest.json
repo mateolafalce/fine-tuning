@@ -1,0 +1,74 @@
+{
+  "config": {
+    "git": {
+      "sha": "60890aac8192cbffac3e1f50909d81a79c0b050e",
+      "dirty": null
+    },
+    "model": "Qwen/Qwen3-1.7B",
+    "revision": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+    "seed": 0,
+    "method": "dpo",
+    "learning_rate": 5e-05,
+    "beta": 0.1,
+    "epochs": 1,
+    "batch_size": 16,
+    "micro_batch_tokens": 4096,
+    "warmup_fraction": 0.05,
+    "max_grad_norm": 1.0,
+    "weight_decay": 0.0,
+    "sft_manifest_sha256": "04994a057cd26f576eebf3a4f3f9c0637e5a516f95b464acbb311b4f808e4dd7",
+    "trainable_parameters": 17432576,
+    "rows_sha256": "b00ea4751e32c7da260b768f50a71ab5d6ed930d58b85991b437260cbb9e3c87",
+    "train_pairs": 2623,
+    "train_tokens": 5999806,
+    "validation_pairs": 137
+  },
+  "started_at": "2026-12-26T15:42:28+00:00",
+  "reference_seconds": 624.5,
+  "training_seconds": 2377.4,
+  "history": [
+    {
+      "step": 41,
+      "validation_loss": 0.27181986909456257,
+      "preferred_more": 0.948905109489051,
+      "chosen_log_probability_change": -54.307349657490306,
+      "rejected_log_probability_change": -253.17119308805815
+    },
+    {
+      "step": 82,
+      "validation_loss": 0.013276857398446583,
+      "preferred_more": 0.9927007299270073,
+      "chosen_log_probability_change": -53.22590472924448,
+      "rejected_log_probability_change": -274.7474811303355
+    },
+    {
+      "step": 123,
+      "validation_loss": 0.037180197459559604,
+      "preferred_more": 0.9927007299270073,
+      "chosen_log_probability_change": -50.99819775045353,
+      "rejected_log_probability_change": -264.4495614044858
+    },
+    {
+      "step": 164,
+      "validation_loss": 0.0180902946963133,
+      "preferred_more": 0.9927007299270073,
+      "chosen_log_probability_change": -48.98576888202751,
+      "rejected_log_probability_change": -259.1465008032583
+    }
+  ],
+  "peak_memory_gb": 11.6,
+  "environment": {
+    "python": "3.12.3",
+    "gpus": [
+      "NVIDIA A40, 46068 MiB, 595.112.13"
+    ],
+    "vllm": "0.36.0",
+    "torch": "2.14.0",
+    "transformers": "5.27.1",
+    "peft": "0.22.0"
+  },
+  "weights_sha256": {
+    "adapter/adapter_model.safetensors": "4eb8fc3759db31eca220325666fb993b0a8923cfd2fc8dd29eb74852f658b876",
+    "model/model.safetensors": "b09ba170a00199dbb8cdf4ce6a73b1cd037da04743509110e1e8543228c51c05"
+  }
+}

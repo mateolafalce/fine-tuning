@@ -1,0 +1,74 @@
+{
+  "config": {
+    "git": {
+      "sha": "60890aac8192cbffac3e1f50909d81a79c0b050e",
+      "dirty": null
+    },
+    "model": "Qwen/Qwen3-1.7B",
+    "revision": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+    "seed": 0,
+    "method": "dpo",
+    "learning_rate": 1e-05,
+    "beta": 0.1,
+    "epochs": 1,
+    "batch_size": 16,
+    "micro_batch_tokens": 4096,
+    "warmup_fraction": 0.05,
+    "max_grad_norm": 1.0,
+    "weight_decay": 0.0,
+    "sft_manifest_sha256": "04994a057cd26f576eebf3a4f3f9c0637e5a516f95b464acbb311b4f808e4dd7",
+    "trainable_parameters": 17432576,
+    "rows_sha256": "b00ea4751e32c7da260b768f50a71ab5d6ed930d58b85991b437260cbb9e3c87",
+    "train_pairs": 2623,
+    "train_tokens": 5999806,
+    "validation_pairs": 137
+  },
+  "started_at": "2026-12-26T14:51:52+00:00",
+  "reference_seconds": 625.1,
+  "training_seconds": 2379.1,
+  "history": [
+    {
+      "step": 41,
+      "validation_loss": 0.006813404601371698,
+      "preferred_more": 1.0,
+      "chosen_log_probability_change": -15.83690902264449,
+      "rejected_log_probability_change": -182.6637466319286
+    },
+    {
+      "step": 82,
+      "validation_loss": 0.007358639490314561,
+      "preferred_more": 1.0,
+      "chosen_log_probability_change": -12.46370353837953,
+      "rejected_log_probability_change": -143.30486559345775
+    },
+    {
+      "step": 123,
+      "validation_loss": 0.009421658111513274,
+      "preferred_more": 1.0,
+      "chosen_log_probability_change": -11.828855695515653,
+      "rejected_log_probability_change": -129.1193255125171
+    },
+    {
+      "step": 164,
+      "validation_loss": 0.006963138723593776,
+      "preferred_more": 1.0,
+      "chosen_log_probability_change": -12.327165735899097,
+      "rejected_log_probability_change": -132.82453406118128
+    }
+  ],
+  "peak_memory_gb": 11.6,
+  "environment": {
+    "python": "3.12.3",
+    "gpus": [
+      "NVIDIA A40, 46068 MiB, 595.112.13"
+    ],
+    "vllm": "0.36.0",
+    "torch": "2.14.0",
+    "transformers": "5.27.1",
+    "peft": "0.22.0"
+  },
+  "weights_sha256": {
+    "adapter/adapter_model.safetensors": "e7bfff3c1c7f48f2fc5c3ad8830a72e2a05217e2c7ca4397c53b1fff77b948da",
+    "model/model.safetensors": "87d2e066a87c9004ed2eaef158c9bb31621f9debaacd0015866a3663a1d12cdd"
+  }
+}

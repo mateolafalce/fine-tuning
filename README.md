@@ -4,7 +4,7 @@ How much of what a language model writes can be removed before it starts to get 
 
 The test style is [caveman](https://github.com/JuliusBrussee/caveman): no articles, no filler, no pleasantries, technical terms intact. It has clear rules, so it is easy to check whether the model learned it.
 
-**Status:** SFT is done, with LoRA and with full fine-tuning. Both write 72% to 73% fewer tokens than the original with no loss in math accuracy that we could detect. DPO is next.
+**Status:** SFT is done, with LoRA and with full fine-tuning. Both write 72% to 73% fewer tokens than the original with no loss in math accuracy that we could detect. DPO after SFT reaches 81% fewer tokens, but loses accuracy.
 
 ## Baseline
 
@@ -158,7 +158,27 @@ The loss does not ask for short replies. It asks the model to raise the chosen r
 .venv/bin/python measure.py run --trained runs/dpo/dpo-lr5e-05
 ```
 
-It needs `runs/sft/lora-lr0.0002`. There are no DPO results yet.
+It needs `runs/sft/lora-lr0.0002`. It peaked at 11.6 GB of GPU memory, so a 24 GB card is enough.
+
+### DPO results
+
+One A40 on 2026-12-26, about 50 minutes per run. GSM8K test, 1,319 questions, no system prompt:
+
+| Mode | Model | Output tokens | Change | Accuracy | Accuracy vs `original` | Accuracy vs SFT |
+|---|---|---|---|---|---|---|
+| With reasoning | SFT, LoRA | 650 | -73% | 87.9% | -0.7 pts [-2.4, +0.9] | |
+| With reasoning | DPO, 1e-5 | 607 | -75% | 87.4% | -1.2 pts [-2.9, +0.5] | -0.5 pts [-2.0, +0.8] |
+| With reasoning | DPO, 5e-5 | 456 | -81% | 86.0% | -2.7 pts [-4.4, -0.9] | -2.0 pts [-3.6, -0.4] |
+| Without reasoning | SFT, LoRA | 105 | -62% | 62.1% | -19.9 pts [-22.5, -17.2] | |
+| Without reasoning | DPO, 1e-5 | 78 | -71% | 56.6% | -25.4 pts [-28.1, -22.7] | -5.5 pts [-7.7, -3.3] |
+| Without reasoning | DPO, 5e-5 | 76 | -72% | 54.8% | -27.1 pts [-29.9, -24.4] | -7.3 pts [-9.6, -4.7] |
+
+- DPO compresses past the prompt and SFT. At 5e-5 it writes 30% fewer tokens than SFT, and with reasoning this is the first loss of accuracy that we can detect.
+- At 1e-5 the gain is small, 42 tokens per question, and the accuracy change is within the noise.
+- The DPO models leave out `\boxed{}` more often. Counting every doubtful reply as correct, 5e-5 still loses 1.8 points [-3.3, -0.2] to SFT, so the loss is not a scoring error.
+- Nearly every pair rewards the short reply. Only 38 reward the correct one, too few to protect accuracy.
+
+The limits of the SFT results apply here too. The manifests are in [results/dpo](results/dpo).
 
 ## Run it
 
@@ -187,7 +207,7 @@ An interrupted run continues with the missing conditions. A run with a different
 1. Measure the baseline. Done.
 2. Generate pairs with the same model, with and without the caveman rules, from Dolly, CodeAlpaca, and GSM8K train questions. Done.
 3. Train with SFT, comparing LoRA with full fine-tuning. Done.
-4. Train with DPO.
+4. Train with DPO. Done.
 5. Compare every trained model with the prompts above. If the prompt alone saves as much, training only saves the input tokens of the rules.
 
 ## Checks
