@@ -1,0 +1,75 @@
+{
+  "config": {
+    "git": {
+      "sha": "62fdfc2cd1c1f2778f9ea71d1f0b6cd5ab8fbaa7",
+      "dirty": null
+    },
+    "model": "Qwen/Qwen3-1.7B",
+    "revision": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+    "seed": 0,
+    "method": "lora",
+    "learning_rate": 0.0002,
+    "epochs": 3,
+    "batch_size": 16,
+    "micro_batch_tokens": 4096,
+    "warmup_fraction": 0.05,
+    "max_grad_norm": 1.0,
+    "weight_decay": 0.0,
+    "lora": {
+      "r": 16,
+      "lora_alpha": 32,
+      "lora_dropout": 0.0,
+      "target_modules": "all-linear"
+    },
+    "trainable_parameters": 17432576,
+    "rows_sha256": "e1c4e58c1871b7d845b45463e6385711af311b244f0c1e336f1e9d62c5d11cbc",
+    "train_rows": 2585,
+    "train_completion_tokens": 1341632,
+    "validation_rows": 137,
+    "validation_ids_sha256": "b4c6ff73a93764c0f8a6fe37987375762765f96951dc1462adf77fe86da926a0"
+  },
+  "started_at": "2026-12-26T12:26:52+00:00",
+  "history": [
+    {
+      "epoch": 0,
+      "validation_loss": 0.45215450237219157
+    },
+    {
+      "epoch": 1,
+      "train_loss": 0.1945418523467179,
+      "validation_loss": 0.1511270082397841,
+      "seconds": 546.4,
+      "tokens_per_second": 2751
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.1198382834433281,
+      "validation_loss": 0.1483145889038228,
+      "seconds": 546.8,
+      "tokens_per_second": 2749
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.0893938818522914,
+      "validation_loss": 0.153023404596933,
+      "seconds": 549.8,
+      "tokens_per_second": 2734
+    }
+  ],
+  "best_epoch": 2,
+  "peak_memory_gb": 16.6,
+  "environment": {
+    "python": "3.12.3",
+    "gpus": [
+      "NVIDIA A40, 46068 MiB, 595.112.13"
+    ],
+    "vllm": "0.36.0",
+    "torch": "2.14.0",
+    "transformers": "5.27.1",
+    "peft": "0.22.0"
+  },
+  "weights_sha256": {
+    "adapter/adapter_model.safetensors": "94c879f11c20e37180566904be59c0c8c62afa59ec44c996d1eaf34fa223560a",
+    "model/model.safetensors": "8f52ea696c94ba9fa5ad16e4f602925e2cd78b2e09e7cdbd5682681c3b0d5965"
+  }
+}

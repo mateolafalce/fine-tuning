@@ -1,0 +1,69 @@
+{
+  "config": {
+    "git": {
+      "sha": "62fdfc2cd1c1f2778f9ea71d1f0b6cd5ab8fbaa7",
+      "dirty": null
+    },
+    "model": "Qwen/Qwen3-1.7B",
+    "revision": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+    "seed": 0,
+    "method": "full",
+    "learning_rate": 3e-05,
+    "epochs": 3,
+    "batch_size": 16,
+    "micro_batch_tokens": 4096,
+    "warmup_fraction": 0.05,
+    "max_grad_norm": 1.0,
+    "weight_decay": 0.0,
+    "lora": null,
+    "trainable_parameters": 1720574976,
+    "rows_sha256": "e1c4e58c1871b7d845b45463e6385711af311b244f0c1e336f1e9d62c5d11cbc",
+    "train_rows": 2585,
+    "train_completion_tokens": 1341632,
+    "validation_rows": 137,
+    "validation_ids_sha256": "b4c6ff73a93764c0f8a6fe37987375762765f96951dc1462adf77fe86da926a0"
+  },
+  "started_at": "2026-12-26T13:50:40+00:00",
+  "history": [
+    {
+      "epoch": 0,
+      "validation_loss": 0.45215450237219157
+    },
+    {
+      "epoch": 1,
+      "train_loss": 0.2985259012736272,
+      "validation_loss": 0.28078440814285444,
+      "seconds": 528.7,
+      "tokens_per_second": 2843
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.18965238216456376,
+      "validation_loss": 0.28685723237685046,
+      "seconds": 525.3,
+      "tokens_per_second": 2861
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.06421200176098076,
+      "validation_loss": 0.3053454915670648,
+      "seconds": 525.8,
+      "tokens_per_second": 2859
+    }
+  ],
+  "best_epoch": 1,
+  "peak_memory_gb": 37.0,
+  "environment": {
+    "python": "3.12.3",
+    "gpus": [
+      "NVIDIA A40, 46068 MiB, 595.112.13"
+    ],
+    "vllm": "0.36.0",
+    "torch": "2.14.0",
+    "transformers": "5.27.1",
+    "peft": "0.22.0"
+  },
+  "weights_sha256": {
+    "model/model.safetensors": "9f1180c0cbc361297e3de6f785dd54578a892c06fa90c03cd21c7f3ea667374f"
+  }
+}

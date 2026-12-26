@@ -1,0 +1,68 @@
+{
+  "config": {
+    "git": {
+      "sha": "62fdfc2cd1c1f2778f9ea71d1f0b6cd5ab8fbaa7",
+      "dirty": null
+    },
+    "model": "full-lr1e-05",
+    "training_manifest_sha256": "847d21f14316c74fafd40fe3983ec0626a903fc2489a5b07889472f56b1a8401",
+    "seed": 0,
+    "modes": {
+      "no_cot": {
+        "temperature": 0.7,
+        "top_p": 0.8,
+        "top_k": 20,
+        "max_tokens": 2048
+      },
+      "cot": {
+        "temperature": 0.6,
+        "top_p": 0.95,
+        "top_k": 20,
+        "max_tokens": 8192
+      }
+    },
+    "prompt_sha256": {
+      "original": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "brief": "e68562472088cf0fec6124d5268608b01b1e248afb408e748738d39c6352d169",
+      "caveman": "22b27bf5a76d2757b7d1861885ca17c0daa7d70e709eb76e69e937a971affbaf"
+    },
+    "final_answer_instruction": "\n\nPut the final numeric answer within \\boxed{}.",
+    "questions_file_sha256": "3730d312f6e3440559ace48831e51066acaca737f6eabec99bccb9e4b3c39d14",
+    "question_count": 1319,
+    "question_ids_sha256": "96be048d5fbb6aa9aeb7c96da5444164958527ff7c5ec134515ee22ccbfb3326"
+  },
+  "conditions": {
+    "no_cot__original": {
+      "started_at": "2026-12-26T14:25:39+00:00",
+      "seconds": 47.3,
+      "output_tokens": 176365,
+      "replies_sha256": "029a9f5a41fe6d312317a2ca0863640805e1426040d3a0d5be23f4eb4fca1c47",
+      "environment": {
+        "python": "3.12.3",
+        "gpus": [
+          "NVIDIA A40, 46068 MiB, 595.112.13"
+        ],
+        "vllm": "0.36.0",
+        "torch": "2.14.0",
+        "transformers": "5.27.1",
+        "peft": "0.22.0"
+      }
+    },
+    "cot__original": {
+      "started_at": "2026-12-26T14:26:26+00:00",
+      "seconds": 331.2,
+      "output_tokens": 898587,
+      "replies_sha256": "8f7555a3c467b42f300b97a3ca58bdb2e66e439491e758fa05e46f2d9e5c0724",
+      "environment": {
+        "python": "3.12.3",
+        "gpus": [
+          "NVIDIA A40, 46068 MiB, 595.112.13"
+        ],
+        "vllm": "0.36.0",
+        "torch": "2.14.0",
+        "transformers": "5.27.1",
+        "peft": "0.22.0"
+      }
+    }
+  }
+}
