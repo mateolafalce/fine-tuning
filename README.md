@@ -87,10 +87,12 @@ The code is MIT. The data keeps its own license:
 | `data/gsm8k_test.jsonl`, not in the repository | [GSM8K](https://github.com/openai/grade-school-math) | [MIT](data/licenses/gsm8k.txt) |
 | `data/caveman_rules.md` | [caveman](https://github.com/JuliusBrussee/caveman), `SKILL.md` without its frontmatter | [MIT](data/licenses/caveman.txt) |
 | `data/gsm8k_train.jsonl`, not in the repository | [GSM8K](https://github.com/openai/grade-school-math) | [MIT](data/licenses/gsm8k.txt) |
+| `data/math_500.jsonl`, not in the repository | [MATH-500](https://huggingface.co/datasets/HuggingFaceH4/MATH-500), from [PRM800K](https://github.com/openai/prm800k) | not stated on its page |
+| `data/humaneval.jsonl.gz`, not in the repository | [HumanEval](https://github.com/openai/human-eval) | MIT |
 | `data/dolly_15k.jsonl`, not in the repository | [Dolly 15k](https://huggingface.co/datasets/databricks/databricks-dolly-15k) | CC BY-SA 3.0 |
 | `data/code_alpaca_20k.json`, not in the repository | [CodeAlpaca 20k](https://huggingface.co/datasets/sahil2801/CodeAlpaca-20k) | CC BY 4.0 |
 
-`python scripts/fetch_training_data.py` downloads the four datasets at a fixed revision and checks their hashes. No dataset is committed.
+`python scripts/fetch_training_data.py` downloads the datasets at a fixed revision and checks their hashes. No dataset is committed.
 
 The history was rewritten on 2026-12-26 to remove a dataset. Manifests from before that name the old commits, and [results/rewritten_commits.json](results/rewritten_commits.json) maps them to the current ones.
 

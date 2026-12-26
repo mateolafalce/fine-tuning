@@ -5,3 +5,4 @@ __pycache__/
 /runs/
 /data/*.json
 /data/*.jsonl
+/data/*.gz

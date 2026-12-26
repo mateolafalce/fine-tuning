@@ -204,6 +204,24 @@ One A40 on 2026-12-26, about 50 minutes per run. GSM8K test, 1,319 questions, no
 
 The limits of the SFT results apply here too. The manifests are in [results/dpo](../results/dpo).
 
+## Other benchmarks
+
+`measure.py` also runs [MATH-500](https://huggingface.co/datasets/HuggingFaceH4/MATH-500) and [HumanEval](https://github.com/openai/human-eval), to find out whether the short style holds outside GSM8K. None of their questions is in the training rows. They have not been measured yet.
+
+| Benchmark | Questions | Replies per question | How a reply is graded |
+|---|---|---|---|
+| MATH-500 | 500 | 1 | `math-verify` compares the expression in `\boxed{}` with the reference |
+| HumanEval | 164 | 4 | the program must pass the tests of the task in 5 seconds |
+
+HumanEval runs code that the model wrote, without a real sandbox. Use a disposable machine.
+
+```bash
+.venv/bin/python scripts/merge_adapter.py runs/sft/lora-lr0.0002
+.venv/bin/python measure.py run --benchmark math500
+.venv/bin/python measure.py run --benchmark math500 --trained runs/sft/lora-lr0.0002
+.venv/bin/python measure.py report --benchmark math500 --trained runs/sft/lora-lr0.0002
+```
+
 ## Figures
 
 Every chart comes from the tables and manifests in `results/`. After a new measurement, draw them again:

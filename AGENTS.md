@@ -10,11 +10,14 @@ Experiment on output compression: how short can Qwen3-1.7B write before accuracy
 - Write repository text in English.
 - Use `.venv/bin/python` and `.venv/bin/pip`.
 - Commit messages and pull request titles follow Conventional Commits, with a lowercase imperative subject and no final period. `scripts/check_conventional_commits.py` enforces it.
-- GSM8K test and the 200 held-out questions of `make_pairs.py` are only for evaluation. Never train on them.
+- GSM8K test, MATH-500, HumanEval, and the 200 held-out questions of `make_pairs.py` are only for evaluation. Never train on them.
 - Do not report a number without its run manifest. Commit before a measurement, so the manifest names the code that produced it.
 
 ## Decisions
 
+- HumanEval has only 164 tasks, so each one gets 4 replies. The intervals count tasks, not replies.
+- MATH-500 and HumanEval allow 16,384 tokens with reasoning, because the original model writes more there and a low limit would favor the short models.
+- HumanEval runs code that the model wrote. Run it only on a disposable Pod.
 - Sampling follows the Qwen3 model card. Greedy decoding makes the reasoning mode repeat itself.
 - Training uses reasoning mode. In the baseline, the caveman rules cost 21 points without reasoning and none that we could detect with it.
 - LoRA and full fine-tuning go through the same loop in `train.py`. A change for one method must apply to both, except the learning rate.

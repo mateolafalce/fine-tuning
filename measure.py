@@ -10,14 +10,17 @@ import re
 import statistics
 import subprocess
 import time
+from collections.abc import Callable
+from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
+
+import benchmarks
 
 HERE = Path(__file__).parent
 MODEL = "Qwen/Qwen3-1.7B"
 REVISION = "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e"
 SEED = 0
-QUESTIONS_FILE = HERE / "data/gsm8k_test.jsonl"
 
 PROMPTS = {
     "original": None,
@@ -30,19 +33,9 @@ MODES = {
 }
 CONDITIONS = [(mode, prompt) for mode in MODES for prompt in PROMPTS]
 FINAL_ANSWER = "\n\nPut the final numeric answer within \\boxed{}."
+LONG_COT_TOKENS = 16384
 
 NUMBER = re.compile(r"-?(?:\d[\d,]*)?\.?\d+")
-
-
-def load_questions(limit=None):
-    if not QUESTIONS_FILE.exists():
-        raise SystemExit(f"{QUESTIONS_FILE} is missing: run scripts/fetch_training_data.py")
-    lines = QUESTIONS_FILE.read_text().splitlines()
-    rows = [json.loads(line) for line in lines]
-    ids = list(range(len(rows)))
-    if limit:
-        ids = sorted(random.Random(SEED).sample(ids, limit))
-    return [(i, rows[i]["question"], to_number(rows[i]["answer"].split("####")[1])) for i in ids]
 
 
 def to_number(text):
@@ -57,10 +50,68 @@ def predicted_number(answer):
     return to_number(answer)
 
 
-def messages(prompt, question):
+def grade_number(answer, gold):
+    prediction = predicted_number(answer)
+    return prediction, prediction is not None and abs(prediction - gold) < 1e-6
+
+
+def gsm8k_questions(path):
+    rows = [json.loads(line) for line in path.read_text().splitlines()]
+    return [(i, row["question"], to_number(row["answer"].split("####")[1])) for i, row in enumerate(rows)]
+
+
+@dataclass(frozen=True)
+class Benchmark:
+    name: str
+    file: Path
+    instruction: str
+    read: Callable
+    grade: Callable
+    samples: int = 1
+    cot_tokens: int = MODES["cot"]["max_tokens"]
+
+    def folder(self, model, questions):
+        return f"{model}-n{questions}" if self is GSM8K else f"{model}-{self.name}-n{questions}"
+
+    def sampling(self, mode):
+        tokens = {"max_tokens": self.cot_tokens} if mode == "cot" else {}
+        return {**MODES[mode], **tokens, "n": self.samples}
+
+
+GSM8K = Benchmark("gsm8k", HERE / "data/gsm8k_test.jsonl", FINAL_ANSWER, gsm8k_questions, grade_number)
+MATH500 = Benchmark(
+    "math500",
+    HERE / "data/math_500.jsonl",
+    "\n\nPut the final answer within \\boxed{}.",
+    benchmarks.math_questions,
+    benchmarks.grade_math,
+    cot_tokens=LONG_COT_TOKENS,
+)
+HUMANEVAL = Benchmark(
+    "humaneval",
+    HERE / "data/humaneval.jsonl.gz",
+    "\n\nWrite the complete function in one ```python code block.",
+    benchmarks.code_questions,
+    benchmarks.grade_code,
+    samples=4,
+    cot_tokens=LONG_COT_TOKENS,
+)
+BENCHMARKS = {benchmark.name: benchmark for benchmark in (GSM8K, MATH500, HUMANEVAL)}
+
+
+def load_questions(limit=None, benchmark=GSM8K):
+    if not benchmark.file.exists():
+        raise SystemExit(f"{benchmark.file} is missing: run scripts/fetch_training_data.py")
+    questions = benchmark.read(benchmark.file)
+    if limit:
+        return [questions[i] for i in sorted(random.Random(SEED).sample(range(len(questions)), limit))]
+    return questions
+
+
+def messages(prompt, question, instruction=FINAL_ANSWER):
     system = PROMPTS[prompt]
     head = [{"role": "system", "content": system}] if system else []
-    return head + [{"role": "user", "content": question + FINAL_ANSWER}]
+    return head + [{"role": "user", "content": question + instruction}]
 
 
 def split_cot(token_ids, mode, think_end_id):
@@ -72,15 +123,15 @@ def split_cot(token_ids, mode, think_end_id):
     return token_ids[:cut], token_ids[cut:]
 
 
-def score(question_id, gold, prompt_ids, out_ids, finish_reason, mode, tokenizer, think_end_id):
+def score(question_id, gold, prompt_ids, out_ids, finish_reason, mode, tokenizer, think_end_id, grade=grade_number):
     cot, answer = split_cot(out_ids, mode, think_end_id)
     text = tokenizer.decode(answer, skip_special_tokens=True).strip()
-    prediction = predicted_number(text)
+    prediction, correct = grade(text, gold)
     return {
         "id": question_id,
-        "gold": gold,
+        "gold": gold if isinstance(gold, (int, float, str)) else None,
         "pred": prediction,
-        "correct": prediction is not None and abs(prediction - gold) < 1e-6,
+        "correct": correct,
         "truncated": finish_reason == "length",
         "input_tokens": len(prompt_ids),
         "cot_tokens": len(cot),
@@ -90,15 +141,15 @@ def score(question_id, gold, prompt_ids, out_ids, finish_reason, mode, tokenizer
     }
 
 
-def vllm_backend(model, revision):
+def vllm_backend(model, revision, cot_tokens=MODES["cot"]["max_tokens"]):
     from vllm import LLM, SamplingParams
 
-    llm = LLM(model=model, revision=revision, dtype="bfloat16", max_model_len=10240, seed=SEED)
+    llm = LLM(model=model, revision=revision, dtype="bfloat16", max_model_len=cot_tokens + 2048, seed=SEED)
 
     def generate(prompt_ids, sampling):
         params = SamplingParams(seed=SEED, **sampling)
         outputs = llm.generate([{"prompt_token_ids": ids} for ids in prompt_ids], params)
-        return [(list(o.outputs[0].token_ids), o.outputs[0].finish_reason) for o in outputs]
+        return [(list(o.token_ids), o.finish_reason) for output in outputs for o in output.outputs]
 
     return llm.get_tokenizer(), generate
 
@@ -131,15 +182,16 @@ def trained_model(path):
     return {"model": path.name, "training_manifest_sha256": sha256(manifest.read_bytes())}
 
 
-def build_config(questions, git, model=None):
+def build_config(questions, git, model=None, benchmark=GSM8K):
     return {
         "git": git,
         **(model or base_model()),
+        "benchmark": benchmark.name,
         "seed": SEED,
-        "modes": MODES,
+        "modes": {mode: benchmark.sampling(mode) for mode in MODES},
         "prompt_sha256": {name: sha256((text or "").encode()) for name, text in PROMPTS.items()},
-        "final_answer_instruction": FINAL_ANSWER,
-        "questions_file_sha256": sha256(QUESTIONS_FILE.read_bytes()),
+        "final_answer_instruction": benchmark.instruction,
+        "questions_file_sha256": sha256(benchmark.file.read_bytes()),
         "question_count": len(questions),
         "question_ids_sha256": sha256(json.dumps([qid for qid, _, _ in questions]).encode()),
     }
@@ -147,7 +199,7 @@ def build_config(questions, git, model=None):
 
 def environment():
     versions = {}
-    for package in ("vllm", "torch", "transformers", "peft"):
+    for package in ("vllm", "torch", "transformers", "peft", "math-verify"):
         try:
             versions[package] = importlib.metadata.version(package)
         except importlib.metadata.PackageNotFoundError:
@@ -176,7 +228,7 @@ def open_manifest(path, config):
     return manifest
 
 
-def run(out_dir, config, questions, load_backend, prompts=tuple(PROMPTS)):
+def run(out_dir, config, questions, load_backend, prompts=tuple(PROMPTS), benchmark=GSM8K):
     out_dir.mkdir(parents=True, exist_ok=True)
     manifest_path = out_dir / "run_manifest.json"
     manifest = open_manifest(manifest_path, config)
@@ -190,7 +242,7 @@ def run(out_dir, config, questions, load_backend, prompts=tuple(PROMPTS)):
         name = f"{mode}__{prompt}"
         prompt_ids = [
             tokenizer.apply_chat_template(
-                messages(prompt, question),
+                messages(prompt, question, benchmark.instruction),
                 add_generation_prompt=True,
                 enable_thinking=mode == "cot",
                 return_dict=False,
@@ -199,11 +251,12 @@ def run(out_dir, config, questions, load_backend, prompts=tuple(PROMPTS)):
         ]
         started_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
         start = time.monotonic()
-        outputs = generate(prompt_ids, MODES[mode])
+        outputs = generate(prompt_ids, benchmark.sampling(mode))
         seconds = time.monotonic() - start
+        asked = [(qid, gold, ids) for (qid, _, gold), ids in zip(questions, prompt_ids, strict=True) for _ in range(benchmark.samples)]
         rows = [
-            score(qid, gold, ids, out, reason, mode, tokenizer, think_end_id)
-            for (qid, _, gold), ids, (out, reason) in zip(questions, prompt_ids, outputs, strict=True)
+            score(qid, gold, ids, out, reason, mode, tokenizer, think_end_id, benchmark.grade)
+            for (qid, gold, ids), (out, reason) in zip(asked, outputs, strict=True)
         ]
         text = "".join(json.dumps(row, ensure_ascii=False) + "\n" for row in rows)
         write_atomic(out_dir / f"{name}.jsonl", text)
@@ -226,8 +279,15 @@ def wilson(hits, n, z=1.96):
     return (center - half) / (1 + z * z / n), (center + half) / (1 + z * z / n)
 
 
+def accuracy_per_question(rows):
+    samples = {}
+    for row in rows:
+        samples.setdefault(row["id"], []).append(row["correct"])
+    return [statistics.fmean(correct) for correct in samples.values()]
+
+
 def paired_diff(rows, base, n_boot=2000):
-    diffs = [a["correct"] - b["correct"] for a, b in zip(rows, base, strict=True)]
+    diffs = [a - b for a, b in zip(accuracy_per_question(rows), accuracy_per_question(base), strict=True)]
     rng = random.Random(SEED)
     means = sorted(statistics.fmean(rng.choices(diffs, k=len(diffs))) for _ in range(n_boot))
     return statistics.fmean(diffs), means[int(0.025 * n_boot)], means[int(0.975 * n_boot) - 1]
@@ -258,42 +318,48 @@ def report(out_dir, trained=()):
             mean = {k: statistics.fmean(r[k] for r in rows) for k in ("input_tokens", "cot_tokens", "answer_tokens")}
             total = mean["cot_tokens"] + mean["answer_tokens"]
             base_total = statistics.fmean(r["cot_tokens"] + r["answer_tokens"] for r in base)
-            hits = sum(r["correct"] for r in rows)
-            low, high = wilson(hits, len(rows))
+            solved = accuracy_per_question(rows)
+            accuracy = statistics.fmean(solved)
+            low, high = wilson(sum(solved), len(solved))
             diff, d_low, d_high = paired_diff(rows, base)
             versus = "-" if rows is base else f"{100 * diff:+.1f} pts [{100 * d_low:+.1f}, {100 * d_high:+.1f}]"
             change = "-" if rows is base else f"{100 * (total / base_total - 1):+.0f}%"
             lines.append(
                 f"| {prompt} | {mean['input_tokens']:.0f} | {mean['cot_tokens']:.0f} | {mean['answer_tokens']:.0f} "
-                f"| {total:.0f} | {change} | {100 * hits / len(rows):.1f}% [{100 * low:.1f}, {100 * high:.1f}] "
+                f"| {total:.0f} | {change} | {100 * accuracy:.1f}% [{100 * low:.1f}, {100 * high:.1f}] "
                 f"| {versus} | {sum(r['truncated'] for r in rows)} | {articles_per_100_words(rows):.1f} |"
             )
-        lines += ["", f"Mean tokens per question, n = {len(base)}.", ""]
+        repeats = len(base) // len(accuracy_per_question(base))
+        samples = f", {repeats} replies each" if repeats > 1 else ""
+        lines += ["", f"Mean tokens per question, n = {len(accuracy_per_question(base))}{samples}.", ""]
     text = "\n".join(lines)
     (out_dir / ("comparison.md" if trained else "report.md")).write_text(text)
     return text
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Output tokens and GSM8K accuracy, per prompt and per trained model.")
+    parser = argparse.ArgumentParser(description="Output tokens and accuracy, per prompt and per trained model.")
     parser.add_argument("command", choices=["run", "report"])
+    parser.add_argument("--benchmark", choices=BENCHMARKS, default=GSM8K.name)
     parser.add_argument("--limit", type=int, help="measure a fixed random sample of this size")
     parser.add_argument("--git-sha", help="commit of this code when it runs outside its git repository")
     parser.add_argument("--trained", type=Path, nargs="+", default=[], help="folders written by train.py")
     args = parser.parse_args()
-    questions = load_questions(args.limit)
-    base_dir = HERE / "runs" / f"{MODEL.split('/')[1]}-n{len(questions)}"
-    trained_dirs = [base_dir.with_name(f"{path.name}-n{len(questions)}") for path in args.trained]
+    benchmark = BENCHMARKS[args.benchmark]
+    questions = load_questions(args.limit, benchmark)
+    base_dir = HERE / "runs" / benchmark.folder(MODEL.split("/")[1], len(questions))
+    trained_dirs = [HERE / "runs" / benchmark.folder(path.name, len(questions)) for path in args.trained]
     if args.command == "run" and len(args.trained) > 1:
         parser.error("run measures one trained model at a time")
     if args.command == "run" and args.trained:
         path = args.trained[0].resolve()
-        config = build_config(questions, git_state(args.git_sha), trained_model(path))
-        run(trained_dirs[0], config, questions, lambda: vllm_backend(str(path / "model"), None), ["original"])
+        config = build_config(questions, git_state(args.git_sha), trained_model(path), benchmark)
+        backend = lambda: vllm_backend(str(path / "model"), None, benchmark.cot_tokens)
+        run(trained_dirs[0], config, questions, backend, ["original"], benchmark)
         return
     if args.command == "run":
-        config = build_config(questions, git_state(args.git_sha))
-        run(base_dir, config, questions, lambda: vllm_backend(MODEL, REVISION))
+        config = build_config(questions, git_state(args.git_sha), benchmark=benchmark)
+        run(base_dir, config, questions, lambda: vllm_backend(MODEL, REVISION, benchmark.cot_tokens), benchmark=benchmark)
     print(report(base_dir, trained_dirs))
 
 
