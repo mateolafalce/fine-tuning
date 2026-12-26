@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Experiment on output compression: how short can Qwen3-1.7B write before accuracy drops, by prompt, SFT, and DPO. Read `README.md` for the design. This machine has no GPU. GPU work runs on a rented Runpod Pod.
+Experiment on output compression: how short can Qwen3-1.7B write before accuracy drops, by prompt, SFT, and DPO. Read `README.md` for the summary and `docs/experiment.md` for the design. This machine has no GPU. GPU work runs on a rented Runpod Pod.
 
 ## Rules
 
@@ -24,6 +24,7 @@ Experiment on output compression: how short can Qwen3-1.7B write before accuracy
 ## Commands
 
 ```bash
+.venv/bin/ruff check
 .venv/bin/python -m pytest -q
 .venv/bin/python scripts/check_no_comments.py
 .venv/bin/python scripts/check_conventional_commits.py

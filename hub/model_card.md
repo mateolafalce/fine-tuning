@@ -23,6 +23,7 @@ tags:
 - chain-of-thought
 - efficient-reasoning
 - concise
+- context-distillation
 - caveman
 - math
 - conversational
@@ -31,7 +32,7 @@ model-index:
   results:
   - task:
       type: text-generation
-      name: Math word problems, reasoning on
+      name: Math word problems
     dataset:
       name: GSM8K
       type: openai/gsm8k
@@ -39,41 +40,26 @@ model-index:
       split: test
     metrics:
     - type: accuracy
-      name: Accuracy (%)
+      name: "Accuracy (%), reasoning on"
       value: 87.9
     - type: output_tokens
-      name: Mean output tokens per question
+      name: "Mean output tokens per question, reasoning on"
       value: 650
-  - task:
-      type: text-generation
-      name: Math word problems, reasoning off
-    dataset:
-      name: GSM8K
-      type: openai/gsm8k
-      config: main
-      split: test
-    metrics:
     - type: accuracy
-      name: Accuracy (%)
+      name: "Accuracy (%), reasoning off"
       value: 62.1
     - type: output_tokens
-      name: Mean output tokens per question
+      name: "Mean output tokens per question, reasoning off"
       value: 105
-co2_eq_emissions:
-  emissions: 50.4
-  source: "Estimate, not a measurement: 367.8 gCO2/kWh (ML CO2 Impact eGRID factor for AWS us-east-1) times one NVIDIA A40 at its 300 W TDP times 1,643 seconds of training epochs. PUE is 1. Data generation and evaluation are not included."
-  training_type: fine-tuning
-  geographical_location: "US-East assumption, the region was not recorded"
-  hardware_used: "1x NVIDIA A40, 0.46 hours"
 ---
 
 # Qwen3-1.7B Caveman
 
-LoRA adapter for [Qwen3-1.7B](https://huggingface.co/Qwen/Qwen3-1.7B) that writes 73% fewer tokens on math questions, with no loss of accuracy that we could detect.
+LoRA adapter for [Qwen3-1.7B](https://huggingface.co/Qwen/Qwen3-1.7B) that writes 73% fewer tokens on math questions. Accuracy goes from 88.6% to 87.9%, and the 95% interval of that change is -2.4 to +0.9 points.
 
 ![Output tokens and accuracy on GSM8K test. With reasoning, this adapter writes 650 tokens instead of 2,399 and scores 87.9% instead of 88.6%. Without reasoning, it writes 105 instead of 273 and scores 62.1% instead of 82.0%.](results.png)
 
-The reasoning gets shorter and stays in normal English. The final answer drops articles, filler, and pleasantries. The style comes from the [caveman](https://github.com/JuliusBrussee/caveman) rules, which the adapter learned, so they do not go in the prompt. That saves about 480 input tokens per request.
+The reasoning gets shorter and stays in normal English. The final answer drops articles, filler, and pleasantries. The style comes from the [caveman](https://github.com/JuliusBrussee/caveman) rules, which the adapter learned, so they do not go in the prompt. The rules in the prompt already cut 72% of the output, so what the adapter saves over them is about 480 input tokens per request.
 
 > [!WARNING]
 > Use it with reasoning on. With reasoning off, it loses 20 points of accuracy.
@@ -99,7 +85,7 @@ The notebook runs on the free T4 GPU of Colab. Select **Runtime > Run all**. The
 ## How to run it
 
 ```bash
-pip install -U transformers peft accelerate
+pip install transformers==5.27.1 peft==0.22.0 accelerate==1.16.0
 ```
 
 ```python
@@ -110,7 +96,7 @@ base = "Qwen/Qwen3-1.7B"
 revision = "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e"
 tokenizer = AutoTokenizer.from_pretrained(base, revision=revision)
 model = AutoModelForCausalLM.from_pretrained(base, revision=revision, dtype="bfloat16", device_map="auto")
-model = PeftModel.from_pretrained(model, "REPO_ID")
+model = PeftModel.from_pretrained(model, "REPO_ID", revision="v1.0")
 
 question = "A train leaves at 3:40 pm and the trip takes 95 minutes. What time does it arrive?"
 inputs = tokenizer.apply_chat_template(
@@ -125,6 +111,8 @@ print(tokenizer.decode(output[0][inputs["input_ids"].shape[1]:], skip_special_to
 ```
 
 These are the sampling settings of the evaluation. Do not use greedy decoding: the base model card warns that it can cause endless repetition with reasoning on.
+
+The versions are pinned. The `v1.0` tag pins the weights, which have not changed since.
 
 `notebook.ipynb` has the same code and a chat.
 
@@ -176,7 +164,7 @@ Sampling: temperature 0.6, top-p 0.95, and top-k 20 with reasoning on. Temperatu
 
 ## Training
 
-**Data.** The base model answered 5,000 questions from Dolly, CodeAlpaca, and GSM8K train with the caveman rules in the prompt. After filtering, 2,722 replies remained. The adapter trained on each question without the rules, paired with the short reply. The answers that come with those datasets were not used.
+**Data.** The base model answered 5,000 questions from Dolly, CodeAlpaca, and GSM8K train with the caveman rules in the prompt. After filtering, 2,722 replies remained. The adapter trained on each question without the rules, paired with the short reply. The answers that come with those datasets were not used. This is a form of context distillation: the model learns to do without the prompt what it did with it.
 
 **Procedure.** Supervised fine-tuning (SFT) with LoRA on every linear layer except the output head.
 
@@ -224,6 +212,8 @@ Apache 2.0, like the base model. The questions keep the license of their source:
 
 - [Qwen3 Technical Report](https://arxiv.org/abs/2505.09388)
 - [LoRA: Low-Rank Adaptation of Large Language Models](https://arxiv.org/abs/2106.09685)
+- [A General Language Assistant as a Laboratory for Alignment](https://arxiv.org/abs/2112.00861), which introduces context distillation
+- [Learning by Distilling Context](https://arxiv.org/abs/2209.15189)
 - [Training Verifiers to Solve Math Word Problems](https://arxiv.org/abs/2110.14168), the GSM8K paper
 
 ## Citation

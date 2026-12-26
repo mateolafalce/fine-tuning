@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: If you use this work, please cite it as below.
+title: "Qwen3-1.7B Caveman: how much of a language model's output can be removed"
+type: software
+authors:
+  - family-names: Lafalce
+    given-names: Mateo
+version: "1.1"
+date-released: "2026-12-26"
+license: MIT
+repository-code: https://github.com/mateolafalce/fine-tuning
+url: https://huggingface.co/lafalce/qwen3-1.7b-caveman
