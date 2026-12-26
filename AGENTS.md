@@ -17,6 +17,7 @@ Experiment on output compression: how short can Qwen3-1.7B write before accuracy
 
 - Sampling follows the Qwen3 model card. Greedy decoding makes the reasoning mode repeat itself.
 - Training uses reasoning mode. In the baseline, the caveman rules cost 21 points without reasoning and none that we could detect with it.
+- LoRA and full fine-tuning go through the same loop in `train.py`. A change for one method must apply to both, except the learning rate.
 - `--limit` takes a fixed random sample, not the first questions.
 - Qwen3.5-2B was rejected: its card recommends a presence penalty, which changes the length being measured.
 

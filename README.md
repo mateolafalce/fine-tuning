@@ -4,7 +4,7 @@ How much of what a language model writes can be removed before it starts to get 
 
 The test style is [caveman](https://github.com/JuliusBrussee/caveman): no articles, no filler, no pleasantries, technical terms intact. It has clear rules, so it is easy to check whether the model learned it.
 
-**Status:** the baseline is measured and the training pairs are generated. Nothing has been trained yet.
+**Status:** SFT is done, with LoRA and with full fine-tuning. Both write 72% to 73% fewer tokens than the original with no loss in math accuracy that we could detect. DPO is next.
 
 ## Baseline
 
@@ -84,6 +84,63 @@ The first 5,000 questions left 2,722 pairs, plus 38 that prefer the original bec
 
 The counts and the manifest are in [results/pairs](results/pairs). The pairs themselves are not in the repository.
 
+## Fine-tuning
+
+`train.py` trains the model on the prompt without rules and the caveman reply. LoRA and full fine-tuning share the same loop, data, order, batch size, and precision. They differ in which weights they change and in the learning rate.
+
+| | LoRA | Full |
+|---|---|---|
+| Weights that change | 17.4 million new ones (1%) | all 1,720.6 million |
+| Peak GPU memory | 16.6 GB | 37.0 GB |
+
+- Only the reply and its end token count in the loss, not the question.
+- One row in 20 is held out for validation: 2,585 rows train and 137 validate.
+- It trains for 3 epochs and keeps the one with the lowest validation loss.
+
+Full fine-tuning needs a GPU with 48 GB. Check memory and speed with the longest rows first:
+
+```bash
+.venv/bin/python train.py full --longest 64 --epochs 1
+.venv/bin/python train.py lora
+.venv/bin/python train.py full
+.venv/bin/python measure.py run --trained runs/sft/lora-lr0.0002
+.venv/bin/python measure.py run --trained runs/sft/full-lr1e-05
+.venv/bin/python measure.py report --trained runs/sft/lora-lr0.0002 runs/sft/full-lr1e-05
+```
+
+Each run saves `model/`, `steps.jsonl`, and `run_manifest.json`. LoRA also saves `adapter/`. The last command needs the baseline replies in `runs/` and writes `comparison.md` next to them.
+
+### SFT results
+
+Two learning rates per method, on one A40 on 2026-12-26, about 28 minutes per run:
+
+| Run | Lowest validation loss | Best epoch |
+|---|---|---|
+| Before training | 0.452 | |
+| LoRA, 2e-4 | 0.148 | 2 |
+| LoRA, 6e-4 | 0.166 | 1 |
+| Full, 1e-5 | 0.186 | 2 |
+| Full, 3e-5 | 0.281 | 1 |
+
+The best run of each method answered the 1,319 GSM8K test questions without any system prompt:
+
+| Mode | Model | Input tokens | Output tokens | Change | Accuracy | Accuracy vs `original` |
+|---|---|---|---|---|---|---|
+| With reasoning | `original` | 78 | 2,399 | | 88.6% | |
+| With reasoning | `caveman` prompt | 560 | 662 | -72% | 88.1% | -0.5 pts [-2.2, +1.1] |
+| With reasoning | LoRA | 78 | 650 | -73% | 87.9% | -0.7 pts [-2.4, +0.9] |
+| With reasoning | Full | 78 | 681 | -72% | 87.7% | -0.9 pts [-2.5, +0.8] |
+| Without reasoning | `original` | 82 | 273 | | 82.0% | |
+| Without reasoning | `caveman` prompt | 564 | 103 | -62% | 61.2% | -20.8 pts [-23.6, -18.1] |
+| Without reasoning | LoRA | 82 | 105 | -62% | 62.1% | -19.9 pts [-22.5, -17.2] |
+| Without reasoning | Full | 82 | 134 | -51% | 66.1% | -15.8 pts [-18.5, -13.4] |
+
+- Training matches the prompt and does not beat it. The gain is the 480 input tokens of the rules, which are no longer needed.
+- With reasoning, LoRA and full fine-tuning are tied. LoRA does it with 1% of the weights and less than half the memory.
+- The training pairs only had replies with reasoning, but the short style also reached the mode without it and costs 16 to 20 points there. Use these models with reasoning on.
+
+This is one training run per setting and only math. 810 of the 2,722 pairs come from GSM8K train, which may favor the trained models on this test. Quality on general and code questions has not been measured. The full table and the manifests are in [results/sft](results/sft). The weights are not in the repository.
+
 ## Run it
 
 On a machine with an NVIDIA GPU with 24 GB:
@@ -109,9 +166,10 @@ An interrupted run continues with the missing conditions. A run with a different
 ## Plan
 
 1. Measure the baseline. Done.
-2. Generate pairs with the same model, with and without the caveman rules, from Dolly, CodeAlpaca, and GSM8K train questions.
-3. Train with SFT, comparing LoRA with full fine-tuning, and with DPO.
-4. Compare every trained model with the prompts above. If the prompt alone saves as much, training only saves the input tokens of the rules.
+2. Generate pairs with the same model, with and without the caveman rules, from Dolly, CodeAlpaca, and GSM8K train questions. Done.
+3. Train with SFT, comparing LoRA with full fine-tuning. Done.
+4. Train with DPO.
+5. Compare every trained model with the prompts above. If the prompt alone saves as much, training only saves the input tokens of the rules.
 
 ## Checks
 
