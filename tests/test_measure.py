@@ -105,3 +105,23 @@ def test_a_run_cannot_mix_two_configurations(tokenizer, tmp_path):
     measure.run(tmp_path, config, questions, fake_backend(tokenizer, questions, []))
     with pytest.raises(SystemExit, match="changed: seed"):
         measure.run(tmp_path, {**config, "seed": 1}, questions, lambda: pytest.fail("the model must not load"))
+
+
+def test_a_trained_model_is_compared_with_the_base_prompts(tokenizer, tmp_path):
+    questions = measure.load_questions(limit=4)
+    git = {"sha": "abc", "dirty": False}
+    base, trained = tmp_path / "base", tmp_path / "lora"
+    measure.run(base, measure.build_config(questions, git), questions, fake_backend(tokenizer, questions, []))
+    config = measure.build_config(questions, git, {"model": "lora", "training_manifest_sha256": "x"})
+    prompts_seen = []
+    measure.run(trained, config, questions, fake_backend(tokenizer, questions, prompts_seen), ["original"])
+    assert len(prompts_seen) == 2 and not any("caveman" in prompt for prompt in prompts_seen)
+
+    text = measure.report(base, [trained])
+    assert text.count("| trained: lora |") == 2 and text.count("| caveman |") == 2
+    assert (base / "comparison.md").exists() and not (base / "report.md").exists()
+
+
+def test_an_unfinished_training_run_cannot_be_measured(tmp_path):
+    with pytest.raises(SystemExit, match="no finished training run"):
+        measure.trained_model(tmp_path)

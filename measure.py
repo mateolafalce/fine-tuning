@@ -118,11 +118,21 @@ def git_state(given_sha=None):
         raise SystemExit("no git history here: pass --git-sha")
 
 
-def build_config(questions, git):
+def base_model():
+    return {"model": MODEL, "revision": REVISION}
+
+
+def trained_model(path):
+    manifest = path / "run_manifest.json"
+    if not manifest.exists():
+        raise SystemExit(f"{path} has no finished training run")
+    return {"model": path.name, "training_manifest_sha256": sha256(manifest.read_bytes())}
+
+
+def build_config(questions, git, model=None):
     return {
         "git": git,
-        "model": MODEL,
-        "revision": REVISION,
+        **(model or base_model()),
         "seed": SEED,
         "modes": MODES,
         "prompt_sha256": {name: sha256((text or "").encode()) for name, text in PROMPTS.items()},
@@ -135,7 +145,7 @@ def build_config(questions, git):
 
 def environment():
     versions = {}
-    for package in ("vllm", "torch", "transformers"):
+    for package in ("vllm", "torch", "transformers", "peft"):
         try:
             versions[package] = importlib.metadata.version(package)
         except importlib.metadata.PackageNotFoundError:
@@ -164,11 +174,11 @@ def open_manifest(path, config):
     return manifest
 
 
-def run(out_dir, config, questions, load_backend):
+def run(out_dir, config, questions, load_backend, prompts=tuple(PROMPTS)):
     out_dir.mkdir(parents=True, exist_ok=True)
     manifest_path = out_dir / "run_manifest.json"
     manifest = open_manifest(manifest_path, config)
-    pending = [(mode, prompt) for mode, prompt in CONDITIONS if f"{mode}__{prompt}" not in manifest["conditions"]]
+    pending = [(mode, prompt) for mode, prompt in CONDITIONS if prompt in prompts and f"{mode}__{prompt}" not in manifest["conditions"]]
     if not pending:
         print("every condition is already measured")
         return
@@ -226,7 +236,7 @@ def articles_per_100_words(rows):
     return 100 * sum(w in ("a", "an", "the") for w in words) / max(len(words), 1)
 
 
-def report(out_dir):
+def report(out_dir, trained=()):
     lines = []
     for mode in MODES:
         lines += [
@@ -236,12 +246,13 @@ def report(out_dir):
             "|---|---|---|---|---|---|---|---|---|---|",
         ]
         base = None
-        for prompt in PROMPTS:
-            path = out_dir / f"{mode}__{prompt}.jsonl"
+        replies = [(prompt, out_dir / f"{mode}__{prompt}.jsonl") for prompt in PROMPTS]
+        replies += [(f"trained: {path.name}", path / f"{mode}__original.jsonl") for path in trained]
+        for prompt, path in replies:
             rows = [json.loads(line) for line in path.read_text().splitlines()]
             base = base or rows
             if [r["id"] for r in rows] != [r["id"] for r in base]:
-                raise SystemExit(f"{path.name} does not have the same questions as the original")
+                raise SystemExit(f"{path} does not have the same questions as the original")
             mean = {k: statistics.fmean(r[k] for r in rows) for k in ("input_tokens", "cot_tokens", "answer_tokens")}
             total = mean["cot_tokens"] + mean["answer_tokens"]
             base_total = statistics.fmean(r["cot_tokens"] + r["answer_tokens"] for r in base)
@@ -257,22 +268,31 @@ def report(out_dir):
             )
         lines += ["", f"Mean tokens per question, n = {len(base)}.", ""]
     text = "\n".join(lines)
-    (out_dir / "report.md").write_text(text)
+    (out_dir / ("comparison.md" if trained else "report.md")).write_text(text)
     return text
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Output tokens and GSM8K accuracy per prompt, before any training.")
+    parser = argparse.ArgumentParser(description="Output tokens and GSM8K accuracy, per prompt and per trained model.")
     parser.add_argument("command", choices=["run", "report"])
     parser.add_argument("--limit", type=int, help="measure a fixed random sample of this size")
     parser.add_argument("--git-sha", help="commit of this code when it runs outside its git repository")
+    parser.add_argument("--trained", type=Path, nargs="+", default=[], help="folders written by train.py")
     args = parser.parse_args()
     questions = load_questions(args.limit)
-    out_dir = HERE / "runs" / f"{MODEL.split('/')[1]}-n{len(questions)}"
+    base_dir = HERE / "runs" / f"{MODEL.split('/')[1]}-n{len(questions)}"
+    trained_dirs = [base_dir.with_name(f"{path.name}-n{len(questions)}") for path in args.trained]
+    if args.command == "run" and len(args.trained) > 1:
+        parser.error("run measures one trained model at a time")
+    if args.command == "run" and args.trained:
+        path = args.trained[0].resolve()
+        config = build_config(questions, git_state(args.git_sha), trained_model(path))
+        run(trained_dirs[0], config, questions, lambda: vllm_backend(str(path / "model"), None), ["original"])
+        return
     if args.command == "run":
         config = build_config(questions, git_state(args.git_sha))
-        run(out_dir, config, questions, lambda: vllm_backend(MODEL, REVISION))
-    print(report(out_dir))
+        run(base_dir, config, questions, lambda: vllm_backend(MODEL, REVISION))
+    print(report(base_dir, trained_dirs))
 
 
 if __name__ == "__main__":
