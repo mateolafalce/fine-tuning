@@ -8,6 +8,8 @@ The test style is [caveman](https://github.com/JuliusBrussee/caveman): no articl
 
 **Model:** the SFT LoRA is on Hugging Face as [lafalce/qwen3-1.7b-caveman](https://huggingface.co/lafalce/qwen3-1.7b-caveman). The files that go with it are in [hub](hub).
 
+[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/mateolafalce/fine-tuning/blob/main/hub/notebook.ipynb) Chat with it on the free T4 GPU of Colab. Select **Runtime > Run all**. The chat opens at the end.
+
 ## Baseline
 
 `measure.py` runs [Qwen3-1.7B](https://huggingface.co/Qwen/Qwen3-1.7B) as published on the 1,319 questions of the GSM8K test set. It crosses three system prompts with two modes:

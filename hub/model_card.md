@@ -78,6 +78,12 @@ The reasoning gets shorter and stays in normal English. The final answer drops a
 > [!WARNING]
 > Use it with reasoning on. With reasoning off, it loses 20 points of accuracy.
 
+## Chat with it
+
+[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/mateolafalce/fine-tuning/blob/main/hub/notebook.ipynb)
+
+The notebook runs on the free T4 GPU of Colab. Select **Runtime > Run all**. The chat opens at the end.
+
 ## Model details
 
 | | |
@@ -120,7 +126,7 @@ print(tokenizer.decode(output[0][inputs["input_ids"].shape[1]:], skip_special_to
 
 These are the sampling settings of the evaluation. Do not use greedy decoding: the base model card warns that it can cause endless repetition with reasoning on.
 
-`notebook.ipynb` has the same code, ready for Colab with a GPU.
+`notebook.ipynb` has the same code and a chat.
 
 ## Example
 
@@ -204,7 +210,7 @@ Full fine-tuning on the same data tied with this adapter in accuracy and length.
 | File | What it is |
 |---|---|
 | `adapter_model.safetensors`, `adapter_config.json` | The adapter |
-| `notebook.ipynb` | Inference notebook |
+| `notebook.ipynb` | Inference and chat notebook |
 | `training_manifest.json` | Settings, loss per epoch, versions, and weight hashes |
 | `measurement_manifest.json` | Sampling settings, versions, and hashes of the evaluation |
 | `results.png` | The chart above |
