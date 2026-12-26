@@ -4,7 +4,7 @@ How much of what a language model writes can be removed before it starts to get 
 
 The test style is [caveman](https://github.com/JuliusBrussee/caveman): no articles, no filler, no pleasantries, technical terms intact. It has clear rules, so it is easy to check whether the model learned it.
 
-**Status:** the baseline script is ready and tested without a GPU. There are no results yet, and nothing has been trained.
+**Status:** the baseline is measured. Nothing has been trained yet.
 
 ## Baseline
 
@@ -19,6 +19,26 @@ The test style is [caveman](https://github.com/JuliusBrussee/caveman): no articl
 For each condition it reports input tokens, reasoning tokens, answer tokens, accuracy with a 95% Wilson interval, the paired accuracy difference against `original` with a bootstrap interval, truncated replies, and articles per 100 words. The last one shows whether the model followed the style.
 
 GSM8K is only math. Savings on open explanations need a separate measurement.
+
+### Results
+
+One run on 2026-12-25, one RTX A5000, 1,319 questions. Brackets are 95% intervals.
+
+| Mode | System prompt | Output tokens | Change | Accuracy | Accuracy vs `original` |
+|---|---|---|---|---|---|
+| With reasoning | `original` | 2,399 | | 88.6% | |
+| With reasoning | `brief` | 1,192 | -50% | 89.5% | +0.8 pts [-0.6, +2.3] |
+| With reasoning | `caveman` | 662 | -72% | 88.1% | -0.5 pts [-2.2, +1.1] |
+| Without reasoning | `original` | 273 | | 82.0% | |
+| Without reasoning | `brief` | 138 | -50% | 74.4% | -7.6 pts [-9.9, -5.3] |
+| Without reasoning | `caveman` | 103 | -62% | 61.2% | -20.8 pts [-23.6, -18.1] |
+
+- With reasoning, the caveman rules cut most of the output with no detectable loss. Without reasoning, the answer is where the model works the problem out, and cutting it costs accuracy.
+- The reasoning itself stays in normal English. It gets shorter, but it keeps its articles. Only the final answer takes the style.
+- The rules add about 480 input tokens to every request. Removing them is what training can gain over the prompt.
+- Without reasoning, 219 caveman replies start with "Bug", copied from an example in the rules. 402 do not use the requested answer format. Counting every doubtful one as correct raises accuracy to 62.7% at most, so the loss is not a scoring error.
+
+This is one model, one sample per question, and only math. The full table and the manifest are in [results/baseline](results/baseline).
 
 ## Run it
 
