@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="684" viewBox="0 0 1200 684" font-family="Inter,Helvetica,Arial,sans-serif">
+<rect width="1200" height="684" fill="#ffffff"/>
+<text x="40.0" y="48.0" font-size="26" font-weight="600" fill="#191919" text-anchor="start">SFT matches the caveman prompt without needing it</text>
+<text x="40.0" y="78.0" font-size="17" font-weight="400" fill="#666666" text-anchor="start">Qwen3-1.7B on the 1,319 questions of GSM8K test</text>
+<text x="320.0" y="124.0" font-size="17" font-weight="600" fill="#191919" text-anchor="start">Mean output tokens per question</text>
+<text x="770.0" y="124.0" font-size="17" font-weight="600" fill="#191919" text-anchor="start">Accuracy, with 95% interval</text>
+<rect x="900" y="35" width="14" height="14" rx="3" fill="#a0a0a0"/>
+<text x="922.0" y="48.0" font-size="16" font-weight="400" fill="#666666" text-anchor="start">Not trained</text>
+<rect x="1040" y="35" width="14" height="14" rx="3" fill="#257de0"/>
+<text x="1062.0" y="48.0" font-size="16" font-weight="400" fill="#666666" text-anchor="start">Trained</text>
+<text x="40.0" y="172.0" font-size="18" font-weight="600" fill="#191919" text-anchor="start">With reasoning</text>
+<line x1="770.0" y1="186.0" x2="770.0" y2="370.0" stroke="#e6e6e6" stroke-width="1"/>
+<line x1="832.0" y1="186.0" x2="832.0" y2="370.0" stroke="#e6e6e6" stroke-width="1"/>
+<line x1="894.0" y1="186.0" x2="894.0" y2="370.0" stroke="#e6e6e6" stroke-width="1"/>
+<line x1="956.0" y1="186.0" x2="956.0" y2="370.0" stroke="#e6e6e6" stroke-width="1"/>
+<line x1="1018.0" y1="186.0" x2="1018.0" y2="370.0" stroke="#e6e6e6" stroke-width="1"/>
+<line x1="1080.0" y1="186.0" x2="1080.0" y2="370.0" stroke="#e6e6e6" stroke-width="1"/>
+<line x1="1009.3" y1="186.0" x2="1009.3" y2="370.0" stroke="#666666" stroke-width="1.5" stroke-dasharray="6 4"/>
+<line x1="320.0" y1="186.0" x2="320.0" y2="370.0" stroke="#c8c8c8" stroke-width="1"/>
+<text x="40.0" y="215.0" font-size="18" font-weight="400" fill="#191919" text-anchor="start">Original</text>
+<path d="M320,198H695.8a4,4 0 0 1 4,4V216a4,4 0 0 1 -4,4H320Z" fill="#a0a0a0"/>
+<text x="709.8" y="215.0" font-size="18" font-weight="400" fill="#191919" text-anchor="start">2,399</text>
+<line x1="998.2" y1="209.0" x2="1019.2" y2="209.0" stroke="#a0a0a0" stroke-width="2"/>
+<circle cx="1009.3" cy="209.0" r="6" fill="#a0a0a0" stroke="#ffffff" stroke-width="2"/>
+<text x="1160.0" y="215.0" font-size="18" font-weight="400" fill="#191919" text-anchor="end">88.6%</text>
+<text x="40.0" y="261.0" font-size="18" font-weight="400" fill="#191919" text-anchor="start">Prompt: caveman rules</text>
+<path d="M320,244H420.8a4,4 0 0 1 4,4V262a4,4 0 0 1 -4,4H320Z" fill="#a0a0a0"/>
+<text x="434.8" y="261.0" font-size="18" font-weight="400" fill="#191919" text-anchor="start">662</text>
+<line x1="994.4" y1="255.0" x2="1016.1" y2="255.0" stroke="#a0a0a0" stroke-width="2"/>
+<circle cx="1006.2" cy="255.0" r="6" fill="#a0a0a0" stroke="#ffffff" stroke-width="2"/>
+<text x="1160.0" y="261.0" font-size="18" font-weight="400" fill="#191919" text-anchor="end">88.1%</text>
+<text x="40.0" y="307.0" font-size="18" font-weight="600" fill="#191919" text-anchor="start">SFT, LoRA</text>
+<path d="M320,290H418.9a4,4 0 0 1 4,4V308a4,4 0 0 1 -4,4H320Z" fill="#257de0"/>
+<text x="432.9" y="307.0" font-size="18" font-weight="600" fill="#191919" text-anchor="start">650</text>
+<line x1="993.8" y1="301.0" x2="1015.5" y2="301.0" stroke="#257de0" stroke-width="2"/>
+<circle cx="1005.0" cy="301.0" r="6" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="1160.0" y="307.0" font-size="18" font-weight="600" fill="#191919" text-anchor="end">87.9%</text>
+<text x="40.0" y="353.0" font-size="18" font-weight="600" fill="#191919" text-anchor="start">SFT, full</text>
+<path d="M320,336H423.8a4,4 0 0 1 4,4V354a4,4 0 0 1 -4,4H320Z" fill="#257de0"/>
+<text x="437.8" y="353.0" font-size="18" font-weight="600" fill="#191919" text-anchor="start">681</text>
+<line x1="992.0" y1="347.0" x2="1014.3" y2="347.0" stroke="#257de0" stroke-width="2"/>
+<circle cx="1003.7" cy="347.0" r="6" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="1160.0" y="353.0" font-size="18" font-weight="600" fill="#191919" text-anchor="end">87.7%</text>
+<text x="40.0" y="406.0" font-size="18" font-weight="600" fill="#191919" text-anchor="start">Without reasoning</text>
+<line x1="770.0" y1="420.0" x2="770.0" y2="604.0" stroke="#e6e6e6" stroke-width="1"/>
+<line x1="832.0" y1="420.0" x2="832.0" y2="604.0" stroke="#e6e6e6" stroke-width="1"/>
+<line x1="894.0" y1="420.0" x2="894.0" y2="604.0" stroke="#e6e6e6" stroke-width="1"/>
+<line x1="956.0" y1="420.0" x2="956.0" y2="604.0" stroke="#e6e6e6" stroke-width="1"/>
+<line x1="1018.0" y1="420.0" x2="1018.0" y2="604.0" stroke="#e6e6e6" stroke-width="1"/>
+<line x1="1080.0" y1="420.0" x2="1080.0" y2="604.0" stroke="#e6e6e6" stroke-width="1"/>
+<line x1="968.4" y1="420.0" x2="968.4" y2="604.0" stroke="#666666" stroke-width="1.5" stroke-dasharray="6 4"/>
+<line x1="320.0" y1="420.0" x2="320.0" y2="604.0" stroke="#c8c8c8" stroke-width="1"/>
+<text x="40.0" y="449.0" font-size="18" font-weight="400" fill="#191919" text-anchor="start">Original</text>
+<path d="M320,432H359.2a4,4 0 0 1 4,4V450a4,4 0 0 1 -4,4H320Z" fill="#a0a0a0"/>
+<text x="373.2" y="449.0" font-size="18" font-weight="400" fill="#191919" text-anchor="start">273</text>
+<line x1="954.8" y1="443.0" x2="980.2" y2="443.0" stroke="#a0a0a0" stroke-width="2"/>
+<circle cx="968.4" cy="443.0" r="6" fill="#a0a0a0" stroke="#ffffff" stroke-width="2"/>
+<text x="1160.0" y="449.0" font-size="18" font-weight="400" fill="#191919" text-anchor="end">82.0%</text>
+<text x="40.0" y="495.0" font-size="18" font-weight="400" fill="#191919" text-anchor="start">Prompt: caveman rules</text>
+<path d="M320,478H332.3a4,4 0 0 1 4,4V496a4,4 0 0 1 -4,4H320Z" fill="#a0a0a0"/>
+<text x="346.3" y="495.0" font-size="18" font-weight="400" fill="#191919" text-anchor="start">103</text>
+<line x1="822.7" y1="489.0" x2="855.6" y2="489.0" stroke="#a0a0a0" stroke-width="2"/>
+<circle cx="839.4" cy="489.0" r="6" fill="#a0a0a0" stroke="#ffffff" stroke-width="2"/>
+<text x="1160.0" y="495.0" font-size="18" font-weight="400" fill="#191919" text-anchor="end">61.2%</text>
+<text x="40.0" y="541.0" font-size="18" font-weight="600" fill="#191919" text-anchor="start">SFT, LoRA</text>
+<path d="M320,524H332.6a4,4 0 0 1 4,4V542a4,4 0 0 1 -4,4H320Z" fill="#257de0"/>
+<text x="346.6" y="541.0" font-size="18" font-weight="600" fill="#191919" text-anchor="start">105</text>
+<line x1="828.3" y1="535.0" x2="861.1" y2="535.0" stroke="#257de0" stroke-width="2"/>
+<circle cx="845.0" cy="535.0" r="6" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="1160.0" y="541.0" font-size="18" font-weight="600" fill="#191919" text-anchor="end">62.1%</text>
+<text x="40.0" y="587.0" font-size="18" font-weight="600" fill="#191919" text-anchor="start">SFT, full</text>
+<path d="M320,570H337.2a4,4 0 0 1 4,4V588a4,4 0 0 1 -4,4H320Z" fill="#257de0"/>
+<text x="351.2" y="587.0" font-size="18" font-weight="600" fill="#191919" text-anchor="start">134</text>
+<line x1="853.7" y1="581.0" x2="885.3" y2="581.0" stroke="#257de0" stroke-width="2"/>
+<circle cx="869.8" cy="581.0" r="6" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="1160.0" y="587.0" font-size="18" font-weight="600" fill="#191919" text-anchor="end">66.1%</text>
+<text x="770.0" y="628.0" font-size="15" font-weight="400" fill="#666666" text-anchor="middle">50%</text>
+<text x="832.0" y="628.0" font-size="15" font-weight="400" fill="#666666" text-anchor="middle">60%</text>
+<text x="894.0" y="628.0" font-size="15" font-weight="400" fill="#666666" text-anchor="middle">70%</text>
+<text x="956.0" y="628.0" font-size="15" font-weight="400" fill="#666666" text-anchor="middle">80%</text>
+<text x="1018.0" y="628.0" font-size="15" font-weight="400" fill="#666666" text-anchor="middle">90%</text>
+<text x="1080.0" y="628.0" font-size="15" font-weight="400" fill="#666666" text-anchor="middle">100%</text>
+<text x="40.0" y="662.0" font-size="15" font-weight="400" fill="#666666" text-anchor="start">Dashed line: accuracy of the original model in the same mode.</text>
+</svg>

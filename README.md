@@ -6,6 +6,8 @@ The test style is [caveman](https://github.com/JuliusBrussee/caveman): no articl
 
 **Status:** SFT is done, with LoRA and with full fine-tuning. Both write 72% to 73% fewer tokens than the original with no loss in math accuracy that we could detect. DPO after SFT reaches 81% fewer tokens, but loses accuracy.
 
+**Model:** the SFT LoRA is on Hugging Face as [lafalce/qwen3-1.7b-caveman](https://huggingface.co/lafalce/qwen3-1.7b-caveman). The files that go with it are in [hub](hub).
+
 ## Baseline
 
 `measure.py` runs [Qwen3-1.7B](https://huggingface.co/Qwen/Qwen3-1.7B) as published on the 1,319 questions of the GSM8K test set. It crosses three system prompts with two modes:
@@ -24,6 +26,11 @@ GSM8K is only math. Savings on open explanations need a separate measurement.
 
 One run on 2026-12-25, one RTX A5000, 1,319 questions. Brackets are 95% intervals.
 
+![Output tokens and accuracy of the original model with no prompt, with Answer briefly, and with the caveman rules, with and without reasoning](results/figures/baseline.svg)
+
+<details>
+<summary>Exact numbers</summary>
+
 | Mode | System prompt | Output tokens | Change | Accuracy | Accuracy vs `original` |
 |---|---|---|---|---|---|
 | With reasoning | `original` | 2,399 | | 88.6% | |
@@ -32,6 +39,8 @@ One run on 2026-12-25, one RTX A5000, 1,319 questions. Brackets are 95% interval
 | Without reasoning | `original` | 273 | | 82.0% | |
 | Without reasoning | `brief` | 138 | -50% | 74.4% | -7.6 pts [-9.9, -5.3] |
 | Without reasoning | `caveman` | 103 | -62% | 61.2% | -20.8 pts [-23.6, -18.1] |
+
+</details>
 
 - With reasoning, the caveman rules cut most of the output with no detectable loss. Without reasoning, the answer is where the model works the problem out, and cutting it costs accuracy.
 - The reasoning itself stays in normal English. It gets shorter, but it keeps its articles. Only the final answer takes the style.
@@ -114,6 +123,11 @@ Each run saves `model/`, `steps.jsonl`, and `run_manifest.json`. LoRA also saves
 
 Two learning rates per method, on one A40 on 2026-12-26, about 28 minutes per run:
 
+![Validation loss per epoch for LoRA at 2e-4 and 6e-4 and full fine-tuning at 1e-5 and 3e-5](results/figures/sft_loss.svg)
+
+<details>
+<summary>Exact numbers</summary>
+
 | Run | Lowest validation loss | Best epoch |
 |---|---|---|
 | Before training | 0.452 | |
@@ -122,7 +136,14 @@ Two learning rates per method, on one A40 on 2026-12-26, about 28 minutes per ru
 | Full, 1e-5 | 0.186 | 2 |
 | Full, 3e-5 | 0.281 | 1 |
 
+</details>
+
 The best run of each method answered the 1,319 GSM8K test questions without any system prompt:
+
+![Output tokens and accuracy of the original model, the caveman prompt, SFT with LoRA, and SFT with full fine-tuning, with and without reasoning](results/figures/sft.svg)
+
+<details>
+<summary>Exact numbers</summary>
 
 | Mode | Model | Input tokens | Output tokens | Change | Accuracy | Accuracy vs `original` |
 |---|---|---|---|---|---|---|
@@ -135,11 +156,13 @@ The best run of each method answered the 1,319 GSM8K test questions without any 
 | Without reasoning | LoRA | 82 | 105 | -62% | 62.1% | -19.9 pts [-22.5, -17.2] |
 | Without reasoning | Full | 82 | 134 | -51% | 66.1% | -15.8 pts [-18.5, -13.4] |
 
+</details>
+
 - Training matches the prompt and does not beat it. The gain is the 480 input tokens of the rules, which are no longer needed.
 - With reasoning, LoRA and full fine-tuning are tied. LoRA does it with 1% of the weights and less than half the memory.
 - The training pairs only had replies with reasoning, but the short style also reached the mode without it and costs 16 to 20 points there. Use these models with reasoning on.
 
-This is one training run per setting and only math. 810 of the 2,722 pairs come from GSM8K train, which may favor the trained models on this test. Quality on general and code questions has not been measured. The full table and the manifests are in [results/sft](results/sft). The weights are not in the repository.
+This is one training run per setting and only math. 810 of the 2,722 pairs come from GSM8K train, which may favor the trained models on this test. Quality on general and code questions has not been measured. The full table and the manifests are in [results/sft](results/sft). The weights are not in the repository. The LoRA is [on Hugging Face](https://huggingface.co/lafalce/qwen3-1.7b-caveman).
 
 ## DPO
 
@@ -164,6 +187,11 @@ It needs `runs/sft/lora-lr0.0002`. It peaked at 11.6 GB of GPU memory, so a 24 G
 
 One A40 on 2026-12-26, about 50 minutes per run. GSM8K test, 1,319 questions, no system prompt:
 
+![Output tokens and accuracy of the original model, SFT with LoRA, and DPO at 1e-5 and 5e-5, with and without reasoning](results/figures/dpo.svg)
+
+<details>
+<summary>Exact numbers</summary>
+
 | Mode | Model | Output tokens | Change | Accuracy | Accuracy vs `original` | Accuracy vs SFT |
 |---|---|---|---|---|---|---|
 | With reasoning | SFT, LoRA | 650 | -73% | 87.9% | -0.7 pts [-2.4, +0.9] | |
@@ -172,6 +200,8 @@ One A40 on 2026-12-26, about 50 minutes per run. GSM8K test, 1,319 questions, no
 | Without reasoning | SFT, LoRA | 105 | -62% | 62.1% | -19.9 pts [-22.5, -17.2] | |
 | Without reasoning | DPO, 1e-5 | 78 | -71% | 56.6% | -25.4 pts [-28.1, -22.7] | -5.5 pts [-7.7, -3.3] |
 | Without reasoning | DPO, 5e-5 | 76 | -72% | 54.8% | -27.1 pts [-29.9, -24.4] | -7.3 pts [-9.6, -4.7] |
+
+</details>
 
 - DPO compresses past the prompt and SFT. At 5e-5 it writes 30% fewer tokens than SFT, and with reasoning this is the first loss of accuracy that we can detect.
 - At 1e-5 the gain is small, 42 tokens per question, and the accuracy change is within the noise.
@@ -209,6 +239,14 @@ An interrupted run continues with the missing conditions. A run with a different
 3. Train with SFT, comparing LoRA with full fine-tuning. Done.
 4. Train with DPO. Done.
 5. Compare every trained model with the prompts above. If the prompt alone saves as much, training only saves the input tokens of the rules.
+
+## Figures
+
+Every chart comes from the tables and manifests in `results/`. After a new measurement, draw them again:
+
+```bash
+.venv/bin/python scripts/plot_results.py
+```
 
 ## Checks
 

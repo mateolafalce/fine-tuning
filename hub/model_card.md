@@ -71,7 +71,7 @@ co2_eq_emissions:
 
 LoRA adapter for [Qwen3-1.7B](https://huggingface.co/Qwen/Qwen3-1.7B) that writes 73% fewer tokens on math questions, with no loss of accuracy that we could detect.
 
-![Mean output tokens and accuracy on GSM8K test with reasoning on. Base model: 2,399 tokens, 88.6%. Base with "Answer briefly": 1,192 tokens, 89.5%. Base with the caveman prompt: 662 tokens, 88.1%. This adapter: 650 tokens, 87.9%.](results.png)
+![Output tokens and accuracy on GSM8K test. With reasoning, this adapter writes 650 tokens instead of 2,399 and scores 87.9% instead of 88.6%. Without reasoning, it writes 105 instead of 273 and scores 62.1% instead of 82.0%.](results.png)
 
 The reasoning gets shorter and stays in normal English. The final answer drops articles, filler, and pleasantries. The style comes from the [caveman](https://github.com/JuliusBrussee/caveman) rules, which the adapter learned, so they do not go in the prompt. That saves about 480 input tokens per request.
 
@@ -87,6 +87,7 @@ The reasoning gets shorter and stays in normal English. The final answer drops a
 | Base model | [Qwen/Qwen3-1.7B](https://huggingface.co/Qwen/Qwen3-1.7B), revision `70d244c` |
 | Language | English |
 | License | Apache 2.0 |
+| Code | [mateolafalce/fine-tuning](https://github.com/mateolafalce/fine-tuning) |
 | Size | 17.4M parameters, 70 MB, 1% of the base model |
 
 ## How to run it
@@ -140,6 +141,11 @@ The second question of the GSM8K test set: *A robe takes 2 bolts of blue fiber a
 
 GSM8K test, all 1,319 questions, one sample per question. Every question ends with an instruction to put the final number in `\boxed{}`. Tokens are means per question. Brackets are 95% intervals.
 
+The chart at the top shows these results.
+
+<details>
+<summary>Exact numbers</summary>
+
 ### Reasoning on
 
 | Model | Input tokens | Output tokens | Change | Accuracy | Accuracy vs base |
@@ -157,6 +163,8 @@ GSM8K test, all 1,319 questions, one sample per question. Every question ends wi
 | Base with the prompt "Answer briefly." | 90 | 138 | -50% | 74.4% | -7.6 pts [-9.9, -5.3] |
 | Base with the caveman prompt | 564 | 103 | -62% | 61.2% | -20.8 pts [-23.6, -18.1] |
 | **This adapter** | 82 | 105 | -62% | 62.1% | -19.9 pts [-22.5, -17.2] |
+
+</details>
 
 Sampling: temperature 0.6, top-p 0.95, and top-k 20 with reasoning on. Temperature 0.7, top-p 0.8, and top-k 20 with reasoning off. The evaluation ran the merged weights in vLLM 0.36.0.
 
@@ -179,6 +187,8 @@ Sampling: temperature 0.6, top-p 0.95, and top-k 20 with reasoning on. Temperatu
 | Precision | bf16 autocast over fp32 weights |
 | Hardware | 1x NVIDIA A40, 16.6 GB of peak memory, 27 minutes |
 | Software | PyTorch 2.14.0, Transformers 5.27.1, PEFT 0.22.0 |
+
+The code, the filters, and the comparison with full fine-tuning and DPO are in [mateolafalce/fine-tuning](https://github.com/mateolafalce/fine-tuning).
 
 Full fine-tuning on the same data tied with this adapter in accuracy and length.
 
